@@ -1,4 +1,4 @@
-module lc3124.xin/qbot-idprovider
+module github.com/lc-3124/QBot-IdProvider/server
 
 go 1.27.3
 

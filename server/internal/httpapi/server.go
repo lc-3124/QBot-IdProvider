@@ -15,12 +15,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"lc3124.xin/qbot-idprovider/internal/admin"
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
-	"lc3124.xin/qbot-idprovider/internal/service"
-	"lc3124.xin/qbot-idprovider/internal/session"
-	"lc3124.xin/qbot-idprovider/internal/webui"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/admin"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/service"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/session"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/webui"
 )
 
 const (

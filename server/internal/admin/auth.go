@@ -18,7 +18,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 const (

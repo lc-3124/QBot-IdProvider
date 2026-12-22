@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 func createTestUser(t *testing.T, e *testEnv) *model.User {

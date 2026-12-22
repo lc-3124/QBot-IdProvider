@@ -13,7 +13,6 @@ qbot-idprovider-linux-amd64/
 ├── DEPLOY.md                  部署向导、参数、模式与故障排查
 ├── DEPLOYMENT-MODES.md        三种持久化模式与部署方式对照
 ├── ARCHITECTURE.md            设计与已知边界
-├── OPENLIST.md                OpenList 本机实测记录
 ├── NOTICE                     代码来源说明
 └── deploy/
     ├── qbot-idprovider.service        systemd 单元（含 env-file/config-file/none 说明）

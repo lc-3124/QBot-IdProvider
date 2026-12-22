@@ -19,10 +19,10 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
-	"lc3124.xin/qbot-idprovider/internal/service"
-	"lc3124.xin/qbot-idprovider/internal/session"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/service"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/session"
 )
 
 type apiEnv struct {
@@ -152,7 +152,7 @@ func TestLoginPageAndFlow(t *testing.T) {
 	resp := e.get(t, "/login")
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.Contains(string(body), "身份认证") || strings.Contains(string(body), "Bathuka") || strings.Contains(string(body), "群身份网关") || strings.Contains(string(body), "OIDC 身份") {
+	if resp.StatusCode != 200 || !strings.Contains(string(body), "身份认证") || strings.Contains(string(body), "LegacyBrand") || strings.Contains(string(body), "群身份网关") || strings.Contains(string(body), "OIDC 身份") {
 		t.Fatalf("登录页异常: %d", resp.StatusCode)
 	}
 	for _, unwanted := range []string{"请确保已加入允许的 QQ 群", "如果问题持续存在", "联系群管理员"} {
@@ -363,8 +363,8 @@ func TestSiteConfigurableFromSettings(t *testing.T) {
 			t.Fatalf("登录页缺少自定义文案 %q", want)
 		}
 	}
-	if strings.Contains(page, "Bathuka") || strings.Contains(page, "OpenList") {
-		t.Fatal("登录页不应再包含 Bathuka/OpenList 硬编码")
+	if strings.Contains(page, "LegacyBrand") || strings.Contains(page, "OpenList") {
+		t.Fatal("登录页不应再包含 LegacyBrand/OpenList 硬编码")
 	}
 
 	resp = e.get(t, "/login?denied=1")
@@ -394,8 +394,8 @@ func TestSiteConfigurableFromSettings(t *testing.T) {
 			t.Fatalf("控制台缺少自定义内容 %q", want)
 		}
 	}
-	if strings.Contains(console, "跳转至网盘") || strings.Contains(console, "Bathuka") {
-		t.Fatal("控制台不应再包含网盘/Bathuka 硬编码")
+	if strings.Contains(console, "跳转至网盘") || strings.Contains(console, "LegacyBrand") {
+		t.Fatal("控制台不应再包含网盘/LegacyBrand 硬编码")
 	}
 }
 

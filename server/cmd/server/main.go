@@ -19,13 +19,13 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"lc3124.xin/qbot-idprovider/internal/bot"
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/httpapi"
-	"lc3124.xin/qbot-idprovider/internal/model"
-	"lc3124.xin/qbot-idprovider/internal/qqbot"
-	"lc3124.xin/qbot-idprovider/internal/service"
-	"lc3124.xin/qbot-idprovider/internal/session"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/bot"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/httpapi"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/qqbot"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/service"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/session"
 )
 
 // version 由 -ldflags 注入；本地构建为 dev。

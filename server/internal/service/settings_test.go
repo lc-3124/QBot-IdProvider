@@ -16,8 +16,8 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 func newTestEnvFromConfig(t *testing.T, cfg *config.Config) *testEnv {

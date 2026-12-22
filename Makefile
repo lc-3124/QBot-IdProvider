@@ -66,7 +66,6 @@ release:
 	cp docs/deploy.md "$(PKG)/DEPLOY.md"
 	cp docs/deployment-modes.md "$(PKG)/DEPLOYMENT-MODES.md"
 	cp docs/architecture.md "$(PKG)/ARCHITECTURE.md"
-	cp docs/openlist-local-test.md "$(PKG)/OPENLIST.md"
 	cp NOTICE "$(PKG)/NOTICE"
 	chmod +x "$(PKG)/install.sh" "$(PKG)/test-install.sh"
 	chmod 0644 "$(PKG)/.env.example" "$(PKG)/README.md"

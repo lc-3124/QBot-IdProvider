@@ -21,7 +21,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"lc3124.xin/qbot-idprovider/internal/session"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/session"
 )
 
 func main() {

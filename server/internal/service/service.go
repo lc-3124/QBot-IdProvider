@@ -16,8 +16,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 // 业务错误

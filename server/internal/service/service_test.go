@@ -14,8 +14,8 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 type testEnv struct {
@@ -207,7 +207,7 @@ func TestStableHandle(t *testing.T) {
 	if got := stableHandle("古明地雷", sub); got != "古明地雷-0efd9903" {
 		t.Fatalf("中文昵称处理错误: %q", got)
 	}
-	if got := stableHandle("Lc 3124!", "abcdef123456"); got != "Lc3124-abcdef12" {
+	if got := stableHandle("Alice 42!", "abcdef123456"); got != "Alice42-abcdef12" {
 		t.Fatalf("特殊字符处理错误: %q", got)
 	}
 	if got := stableHandle("", "abcdef123456"); got != "qq-abcdef12" {

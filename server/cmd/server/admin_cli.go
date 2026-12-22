@@ -13,9 +13,9 @@ import (
 	"golang.org/x/sys/unix"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qbot-idprovider/internal/admin"
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/admin"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 // runAdmin 实现内置的管理员账号子命令：qbot-idprovider admin create|passwd。

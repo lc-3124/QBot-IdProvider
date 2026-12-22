@@ -12,7 +12,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 // OIDC 相关错误

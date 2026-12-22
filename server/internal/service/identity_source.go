@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 // IdentitySource 是未来接入其他身份源（如邮箱、GitHub、飞书等）的扩展点。

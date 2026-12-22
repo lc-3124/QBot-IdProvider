@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"lc3124.xin/qbot-idprovider/internal/service"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/service"
 )
 
 // handleDiscovery 暴露 OIDC 发现文档。

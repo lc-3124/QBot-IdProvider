@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"lc3124.xin/qbot-idprovider/internal/model"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/model"
 )
 
 // requireAdmin 校验 ADMIN_TOKEN；未配置时视为接口关闭（404）。

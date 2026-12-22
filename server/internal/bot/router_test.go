@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"lc3124.xin/qbot-idprovider/internal/qqbot"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/qqbot"
 )
 
 func TestHelpText(t *testing.T) {

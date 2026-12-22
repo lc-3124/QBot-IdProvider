@@ -421,5 +421,4 @@ SQLite/已有 Redis、英文模式、密钥不回显、不触碰真实 `/opt`、
 - 本系统是身份单点：数据库故障时无法登录（已有会话可撑一会儿）
 
 详细设计见 [`architecture.md`](architecture.md)，持久化模式对照见
-[`deployment-modes.md`](deployment-modes.md)，OpenList 本机实测步骤见
-[`openlist-local-test.md`](openlist-local-test.md)。
+[`deployment-modes.md`](deployment-modes.md)。

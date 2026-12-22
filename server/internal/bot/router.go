@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"lc3124.xin/qbot-idprovider/internal/config"
-	"lc3124.xin/qbot-idprovider/internal/qqbot"
-	"lc3124.xin/qbot-idprovider/internal/service"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/config"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/qqbot"
+	"github.com/lc-3124/QBot-IdProvider/server/internal/service"
 )
 
 // Router 处理 QQ 群事件与命令。

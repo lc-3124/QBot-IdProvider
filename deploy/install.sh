@@ -1584,7 +1584,7 @@ generate_unit() {
   cat > "$path" <<EOF
 [Unit]
 Description=qbot-idprovider (QQ group OIDC identity provider)
-Documentation=https://github.com/lc3124/qbot-idprovider
+Documentation=https://github.com/lc-3124/QBot-IdProvider
 After=$after
 Wants=network-online.target
 
