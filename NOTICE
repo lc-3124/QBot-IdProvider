@@ -1,4 +1,4 @@
-qun-idp
+qbot-idprovider
 =======
 
 本项目的 QQ 机器人官方 API v2 客户端、WebSocket 网关与 Webhook 校验逻辑，

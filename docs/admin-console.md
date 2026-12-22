@@ -8,13 +8,13 @@
 
 ```bash
 # 从标准输入读取密码（一行，不回显；适合脚本）
-printf '%s\n' 'your-strong-password' | /opt/qun-idp/qun-idp admin create --username admin --password-stdin
+printf '%s\n' 'your-strong-password' | /opt/qbot-idprovider/qbot-idprovider admin create --username admin --password-stdin
 
 # 交互输入密码（不回显）
-/opt/qun-idp/qun-idp admin create --username admin
+/opt/qbot-idprovider/qbot-idprovider admin create --username admin
 
 # 修改密码
-/opt/qun-idp/qun-idp admin passwd --username admin --password-stdin
+/opt/qbot-idprovider/qbot-idprovider admin passwd --username admin --password-stdin
 ```
 
 - 用户名 1–64 字符；密码至少 8 位、不超过 72 字节。

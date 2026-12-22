@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 // Signer 是 RS256 的 id_token 签名器。
@@ -163,5 +163,5 @@ func (s *Service) emailDomain() string {
 	if h := hostOf(s.cfg.PublicBaseURL); h != "" {
 		return h
 	}
-	return "qun-idp.local"
+	return "qbot-idprovider.local"
 }

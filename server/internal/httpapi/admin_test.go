@@ -14,9 +14,9 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	adminpkg "lc3124.xin/qun-idp/internal/admin"
-	"lc3124.xin/qun-idp/internal/model"
-	"lc3124.xin/qun-idp/internal/service"
+	adminpkg "lc3124.xin/qbot-idprovider/internal/admin"
+	"lc3124.xin/qbot-idprovider/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/service"
 )
 
 var (

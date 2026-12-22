@@ -14,8 +14,8 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 type testEnv struct {

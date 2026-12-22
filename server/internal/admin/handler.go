@@ -17,10 +17,10 @@ import (
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/model"
-	"lc3124.xin/qun-idp/internal/service"
-	"lc3124.xin/qun-idp/internal/webui"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/service"
+	"lc3124.xin/qbot-idprovider/internal/webui"
 )
 
 // Handler 承载 /admin 下的全部页面与操作。

@@ -27,7 +27,7 @@
 - 单引号或双引号包裹值，以及常见转义；
 - 行尾注释。
 
-示例 `qun-idp.conf`：
+示例 `qbot-idprovider.conf`：
 
 ```ini
 # 基础地址
@@ -35,7 +35,7 @@ PUBLIC_BASE_URL=https://idp.example.com
 OIDC_ISSUER=https://idp.example.com
 
 # 数据库与 Redis
-MYSQL_DSN="qun:password@tcp(127.0.0.1:3306)/qun_idp?charset=utf8mb4&parseTime=True&loc=Local"
+MYSQL_DSN="qbot:password@tcp(127.0.0.1:3306)/qbot_idprovider?charset=utf8mb4&parseTime=True&loc=Local"
 REDIS_ADDR=127.0.0.1:6379
 
 # 旧版 OIDC 客户端（仍兼容）
@@ -58,7 +58,7 @@ QQBOT_NAME=你的机器人名称
 systemd 使用 `config-file` 持久化模式时只设置：
 
 ```ini
-Environment=CONFIG_FILE=/opt/qun-idp/qun-idp.conf
+Environment=CONFIG_FILE=/opt/qbot-idprovider/qbot-idprovider.conf
 ```
 
 敏感配置只放在权限 `0600` 的配置文件中，不要写进 world-readable 的 unit 文件。
@@ -120,5 +120,5 @@ Environment=CONFIG_FILE=/opt/qun-idp/qun-idp.conf
 详见 `docs/deployment-modes.md`：
 
 - `env-file`：写 `$APP_DIR/.env`，systemd 用 `EnvironmentFile=`。
-- `config-file`：写 `$APP_DIR/qun-idp.conf`（0600），systemd 用 `Environment=CONFIG_FILE=...`。
-- `none`：不写持久配置，依赖外部注入 `/etc/qun-idp/qun-idp.env`，否则不启动并明确报错。
+- `config-file`：写 `$APP_DIR/qbot-idprovider.conf`（0600），systemd 用 `Environment=CONFIG_FILE=...`。
+- `none`：不写持久配置，依赖外部注入 `/etc/qbot-idprovider/qbot-idprovider.env`，否则不启动并明确报错。

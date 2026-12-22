@@ -19,13 +19,13 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"lc3124.xin/qun-idp/internal/bot"
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/httpapi"
-	"lc3124.xin/qun-idp/internal/model"
-	"lc3124.xin/qun-idp/internal/qqbot"
-	"lc3124.xin/qun-idp/internal/service"
-	"lc3124.xin/qun-idp/internal/session"
+	"lc3124.xin/qbot-idprovider/internal/bot"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/httpapi"
+	"lc3124.xin/qbot-idprovider/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/qqbot"
+	"lc3124.xin/qbot-idprovider/internal/service"
+	"lc3124.xin/qbot-idprovider/internal/session"
 )
 
 // version 由 -ldflags 注入；本地构建为 dev。
@@ -52,16 +52,16 @@ func main() {
 }
 
 func usageText() string {
-	return "群身份网关（qun-idp）— 把 QQ 群成员身份转换为标准 OIDC 身份\n" +
+	return "群身份网关（qbot-idprovider）— 把 QQ 群成员身份转换为标准 OIDC 身份\n" +
 		"\n" +
 		"用法:\n" +
-		"  qun-idp                     启动服务（配置来自环境变量 / CONFIG_FILE / 数据库 settings）\n" +
-		"  qun-idp admin <子命令>      管理后台管理员账号\n" +
-		"  qun-idp -h, --help          查看本帮助\n" +
+		"  qbot-idprovider                     启动服务（配置来自环境变量 / CONFIG_FILE / 数据库 settings）\n" +
+		"  qbot-idprovider admin <子命令>      管理后台管理员账号\n" +
+		"  qbot-idprovider -h, --help          查看本帮助\n" +
 		"\n" +
 		"管理子命令:\n" +
-		"  qun-idp admin create --username <name> [--password-stdin]   创建管理员\n" +
-		"  qun-idp admin passwd --username <name> [--password-stdin]   修改管理员密码\n" +
+		"  qbot-idprovider admin create --username <name> [--password-stdin]   创建管理员\n" +
+		"  qbot-idprovider admin passwd --username <name> [--password-stdin]   修改管理员密码\n" +
 		"\n" +
 		"常用环境变量（完整列表见 .env.example 与 docs/configuration.md）:\n" +
 		"  HTTP_ADDR              监听地址，默认 :8080\n" +
@@ -308,5 +308,5 @@ func newLogger(level string) *slog.Logger {
 		lv = slog.LevelInfo
 	}
 	h := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: lv})
-	return slog.New(h).With("svc", "qun-idp")
+	return slog.New(h).With("svc", "qbot-idprovider")
 }

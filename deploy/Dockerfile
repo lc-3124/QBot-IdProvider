@@ -9,14 +9,14 @@ COPY server/go.mod server/go.sum ./
 RUN go mod download
 COPY server/ ./
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/qun-idp ./cmd/server
+    go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/qbot-idprovider ./cmd/server
 
 # ---- 运行阶段 ----
 FROM alpine:3.20
 WORKDIR /app
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /usr/share/zoneinfo /usr/share/zoneinfo
-COPY --from=build /out/qun-idp /app/qun-idp
+COPY --from=build /out/qbot-idprovider /app/qbot-idprovider
 
 ENV TZ=Asia/Shanghai \
     HTTP_ADDR=:8080
@@ -27,4 +27,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1
 
-ENTRYPOINT ["/app/qun-idp"]
+ENTRYPOINT ["/app/qbot-idprovider"]

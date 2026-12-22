@@ -1,0 +1,37 @@
+[Unit]
+Description=qbot-idprovider (QQ group OIDC identity provider)
+Documentation=https://github.com/lc3124/qbot-idprovider
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 运行用户：deploy/install.sh 会自动创建无登录权限的系统用户 qbotidprovider
+User=qbotidprovider
+Group=qbotidprovider
+WorkingDirectory=/opt/qbot-idprovider
+
+# ---- 配置持久化方式（三选一；install.sh 会按 --persist-config 生成对应行）----
+# 1) env-file（默认）：读取 /opt/qbot-idprovider/.env（0600，属主 qbotidprovider）
+EnvironmentFile=/opt/qbot-idprovider/.env
+# 2) config-file：程序自行读取 KEY=VALUE 文件（优先级 env > CONFIG_FILE > settings > 默认）
+#    注意：unit 中不出现任何密钥；需要支持 CONFIG_FILE 的新版本二进制
+# Environment=CONFIG_FILE=/opt/qbot-idprovider/qbot-idprovider.conf
+# 3) none：不固化配置，由外部 secret/配置管理注入 /etc/qbot-idprovider/qbot-idprovider.env（可缺失）
+#    外部文件不存在时服务会启动失败，不能视为部署成功
+# EnvironmentFile=-/etc/qbot-idprovider/qbot-idprovider.env
+
+ExecStart=/opt/qbot-idprovider/qbot-idprovider
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# 只读文件系统加固（按需调整；SQLite 数据文件在 /opt/qbot-idprovider 下需可写）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/qbot-idprovider
+
+[Install]
+WantedBy=multi-user.target

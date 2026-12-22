@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# qun-idp 交互式部署向导 / 非交互部署脚本（Linux）
+# qbot-idprovider 交互式部署向导 / 非交互部署脚本（Linux）
 #
 # 默认进入中文交互式向导；--non-interactive 用于自动化/CI；--lang=en 切换英文。
 # 支持三种部署方式：systemd 裸机、Docker Compose、仅生成配置不启动。
@@ -20,8 +20,8 @@
 #   --mysql-dsn DSN           使用已有 MySQL DSN（等价于 --mysql-mode existing 并指定连接串）
 #   --mysql-host HOST         已有/自建 MySQL 主机（默认 127.0.0.1）
 #   --mysql-port PORT         已有/自建 MySQL 端口（默认 3306）
-#   --mysql-db NAME           数据库名（默认 qun_idp）
-#   --mysql-user USER         数据库用户（默认 qun）
+#   --mysql-db NAME           数据库名（默认 qbot_idprovider）
+#   --mysql-user USER         数据库用户（默认 qbot）
 #   --mysql-password PASS     数据库密码（不传则自动生成/沿用旧配置）
 #   --mysql-root-password P   MySQL root 密码（Docker 容器用，不传则自动生成）
 #   --redis-mode MODE         docker（默认）| native | existing
@@ -31,19 +31,19 @@
 #   --domain DOMAIN           反代使用的域名（默认取自 PUBLIC_BASE_URL）
 #   --redirects LIST          回调白名单，逗号分隔多个
 #   --oauth-client-id ID      OIDC 客户端 ID（默认 openlist）
-#   --session-secret SECRET   自定义 SESSION_SECRET（≥16；也可用环境变量 QUN_IDP_SESSION_SECRET）
-#   --oauth-client-secret S   自定义 OAUTH_CLIENT_SECRET（≥16；也可用 QUN_IDP_OAUTH_CLIENT_SECRET）
-#   --admin-token TOKEN       自定义 ADMIN_TOKEN（≥16；也可用 QUN_IDP_ADMIN_TOKEN）
+#   --session-secret SECRET   自定义 SESSION_SECRET（≥16；也可用环境变量 QBOT_IDPROVIDER_SESSION_SECRET）
+#   --oauth-client-secret S   自定义 OAUTH_CLIENT_SECRET（≥16；也可用 QBOT_IDPROVIDER_OAUTH_CLIENT_SECRET）
+#   --admin-token TOKEN       自定义 ADMIN_TOKEN（≥16；也可用 QBOT_IDPROVIDER_ADMIN_TOKEN）
 #   --deploy-mode MODE        systemd | docker | config-only
 #   --persist-config MODE     env-file（默认）| config-file | none
 #   --generate-only           只生成文件，不执行系统变更/不启动（可与 --deploy-mode 组合；缺省等价 config-only）
-#   --app-dir DIR             安装/生成目录（默认 /opt/qun-idp；仅生成时默认 ./qun-idp-config）
-#   --image IMAGE             Docker 镜像（默认 qun-idp:local）
+#   --app-dir DIR             安装/生成目录（默认 /opt/qbot-idprovider；仅生成时默认 ./qbot-idprovider-config）
+#   --image IMAGE             Docker 镜像（默认 qbot-idprovider:local）
 #   --proxy MODE              caddy | nginx | none
 #   --with-caddy              生成/安装 Caddy 反代
 #   --with-nginx              生成/安装 nginx 反代
 #   --lang LANG               zh（默认）| en
-#   --external-env-file PATH  none 模式下外部注入的环境文件（默认 /etc/qun-idp/qun-idp.env）
+#   --external-env-file PATH  none 模式下外部注入的环境文件（默认 /etc/qbot-idprovider/qbot-idprovider.env）
 #   --admin-user USER         初始化管理员用户名（配合 --admin-password-stdin）
 #   --admin-password-stdin    从标准输入读取一行作为管理员密码
 #   --force                   允许非交互模式覆盖已有配置（覆盖前自动备份 .bak-时间戳）
@@ -58,13 +58,13 @@ APP_DIR_SET=0
 if [ -n "${APP_DIR:-}" ]; then
   APP_DIR_SET=1
 else
-  APP_DIR="/opt/qun-idp"
+  APP_DIR="/opt/qbot-idprovider"
 fi
-SERVICE="qun-idp"
-MYSQL_CONTAINER="qun-idp-mysql"
-REDIS_CONTAINER="qun-idp-redis"
-IMAGE="${QUN_IDP_IMAGE:-qun-idp:local}"
-EXTERNAL_ENV_FILE="${QUN_IDP_EXTERNAL_ENV_FILE:-/etc/qun-idp/qun-idp.env}"
+SERVICE="qbot-idprovider"
+MYSQL_CONTAINER="qbot-idprovider-mysql"
+REDIS_CONTAINER="qbot-idprovider-redis"
+IMAGE="${QBOT_IDPROVIDER_IMAGE:-qbot-idprovider:local}"
+EXTERNAL_ENV_FILE="${QBOT_IDPROVIDER_EXTERNAL_ENV_FILE:-/etc/qbot-idprovider/qbot-idprovider.env}"
 
 PUBLIC_URL=""
 OPENLIST_URL=""
@@ -81,7 +81,7 @@ PROXY_MODE=""
 FORCE=0
 NON_INTERACTIVE=0
 GENERATE_ONLY=0
-LANG_CODE="${QUN_IDP_LANG:-zh}"
+LANG_CODE="${QBOT_IDPROVIDER_LANG:-zh}"
 DEPLOY_MODE=""
 DEPLOY_MODE_SET=0
 PERSIST_MODE=""
@@ -95,8 +95,8 @@ MYSQL_DSN_OVERRIDE=""
 MYSQL_DSN_SET=0
 MYSQL_HOST="127.0.0.1"
 MYSQL_PORT="3306"
-MYSQL_DB="qun_idp"
-MYSQL_USER="qun"
+MYSQL_DB="qbot_idprovider"
+MYSQL_USER="qbot"
 MYSQL_PASSWORD=""
 MYSQL_PASSWORD_SET=0
 MYSQL_ROOT_PASS=""
@@ -114,9 +114,9 @@ REDIS_DB=0
 
 OAUTH_CLIENT_ID="openlist"
 OAUTH_CLIENT_ID_SET=0
-SESSION_SECRET="${QUN_IDP_SESSION_SECRET:-${SESSION_SECRET:-}}"
-OAUTH_CLIENT_SECRET="${QUN_IDP_OAUTH_CLIENT_SECRET:-${OAUTH_CLIENT_SECRET:-}}"
-ADMIN_TOKEN="${QUN_IDP_ADMIN_TOKEN:-${ADMIN_TOKEN:-}}"
+SESSION_SECRET="${QBOT_IDPROVIDER_SESSION_SECRET:-${SESSION_SECRET:-}}"
+OAUTH_CLIENT_SECRET="${QBOT_IDPROVIDER_OAUTH_CLIENT_SECRET:-${OAUTH_CLIENT_SECRET:-}}"
+ADMIN_TOKEN="${QBOT_IDPROVIDER_ADMIN_TOKEN:-${ADMIN_TOKEN:-}}"
 SESSION_SECRET_SET=0
 OAUTH_CLIENT_SECRET_SET=0
 ADMIN_TOKEN_SET=0
@@ -165,7 +165,7 @@ perr() { printf '\033[0;31m%s\033[0m\n' "$(t "$1" "$2")" >&2; }
 usage() {
   if is_en; then
     cat <<'EOF'
-qun-idp deployment wizard / non-interactive installer (Linux)
+qbot-idprovider deployment wizard / non-interactive installer (Linux)
 
 Default runs an interactive wizard in Chinese. Use --lang=en for English.
 Modes:
@@ -186,7 +186,7 @@ Exit codes: 0 ok/cancel, 2 invalid/missing arguments, 4 persist=none missing ext
 EOF
   else
     cat <<'EOF'
-qun-idp 交互式部署向导 / 非交互部署脚本（Linux）
+qbot-idprovider 交互式部署向导 / 非交互部署脚本（Linux）
 
 默认进入中文向导；--lang=en 可切英文。
 部署方式：--deploy-mode systemd|docker|config-only
@@ -309,7 +309,7 @@ fi
 if [ "$DEPLOY_MODE_SET" -eq 0 ]; then DEPLOY_MODE="systemd"; DEPLOY_MODE_SET=1; fi
 if [ "$DEPLOY_MODE" = "config-only" ]; then GENERATE_ONLY=1; fi
 if [ "$GENERATE_ONLY" -eq 1 ] && [ "$APP_DIR_SET" -eq 0 ]; then
-  APP_DIR="$(pwd)/qun-idp-config"
+  APP_DIR="$(pwd)/qbot-idprovider-config"
 fi
 if [ "$PERSIST_MODE_SET" -eq 1 ]; then
   case "$PERSIST_MODE" in env-file|config-file|none) ;; *) die "$(t "非法 --persist-config: $PERSIST_MODE（只能是 env-file/config-file/none）" "Invalid --persist-config: $PERSIST_MODE (env-file/config-file/none)")" 2 ;; esac
@@ -692,11 +692,11 @@ load_existing_defaults() {
   if [ "$PERSIST_MODE_SET" -eq 1 ]; then
     case "$PERSIST_MODE" in
       env-file) [ -f "$APP_DIR/.env" ] && file="$APP_DIR/.env" ;;
-      config-file) [ -f "$APP_DIR/qun-idp.conf" ] && file="$APP_DIR/qun-idp.conf" ;;
+      config-file) [ -f "$APP_DIR/qbot-idprovider.conf" ] && file="$APP_DIR/qbot-idprovider.conf" ;;
     esac
   fi
   if [ -z "$file" ]; then
-    if [ -f "$APP_DIR/.env" ]; then file="$APP_DIR/.env"; elif [ -f "$APP_DIR/qun-idp.conf" ]; then file="$APP_DIR/qun-idp.conf"; fi
+    if [ -f "$APP_DIR/.env" ]; then file="$APP_DIR/.env"; elif [ -f "$APP_DIR/qbot-idprovider.conf" ]; then file="$APP_DIR/qbot-idprovider.conf"; fi
   fi
   if [ -n "$file" ]; then
     EXISTING_CONFIG_FILE=$file
@@ -709,7 +709,7 @@ load_existing_defaults() {
 config_file_for_mode() {
   case "$1" in
     env-file) printf '%s' "$APP_DIR/.env" ;;
-    config-file) printf '%s' "$APP_DIR/qun-idp.conf" ;;
+    config-file) printf '%s' "$APP_DIR/qbot-idprovider.conf" ;;
     none) printf '' ;;
   esac
 }
@@ -717,20 +717,20 @@ config_file_for_mode() {
 compute_paths() {
   TARGET_CONFIG=$(config_file_for_mode "$PERSIST_MODE")
   if [ "$GENERATE_ONLY" -eq 1 ]; then
-    TEMPLATE_PATH="$APP_DIR/etc/qun-idp/qun-idp.env.example"
-    UNIT_PATH="$APP_DIR/qun-idp.service"
+    TEMPLATE_PATH="$APP_DIR/etc/qbot-idprovider/qbot-idprovider.env.example"
+    UNIT_PATH="$APP_DIR/qbot-idprovider.service"
     PROXY_PATH=""
     case "$PROXY_MODE" in
       caddy) PROXY_PATH="$APP_DIR/Caddyfile" ;;
       nginx) PROXY_PATH="$APP_DIR/nginx.conf" ;;
     esac
   else
-    TEMPLATE_PATH="/etc/qun-idp/qun-idp.env.example"
+    TEMPLATE_PATH="/etc/qbot-idprovider/qbot-idprovider.env.example"
     UNIT_PATH="/etc/systemd/system/${SERVICE}.service"
     PROXY_PATH=""
     case "$PROXY_MODE" in
       caddy) PROXY_PATH="/etc/caddy/Caddyfile" ;;
-      nginx) PROXY_PATH="/etc/nginx/conf.d/qun-idp.conf" ;;
+      nginx) PROXY_PATH="/etc/nginx/conf.d/qbot-idprovider.conf" ;;
     esac
   fi
   COMPOSE_PATH="$APP_DIR/docker-compose.yml"
@@ -758,7 +758,7 @@ derive_common_values() {
   fi
   if [ -z "$PROXY_MODE" ]; then PROXY_MODE="none"; fi
   if [ -z "$SQLITE_PATH" ]; then
-    if [ "$DEPLOY_MODE" = "docker" ]; then SQLITE_PATH="/app/data/qun-idp.db"; else SQLITE_PATH="$APP_DIR/qun-idp.db"; fi
+    if [ "$DEPLOY_MODE" = "docker" ]; then SQLITE_PATH="/app/data/qbot-idprovider.db"; else SQLITE_PATH="$APP_DIR/qbot-idprovider.db"; fi
   fi
   if [ -z "$DB_PASS" ] && [ -n "$MYSQL_PASSWORD" ]; then DB_PASS=$MYSQL_PASSWORD; fi
   if [ -z "$DB_PASS" ] && [ -n "$MYSQL_DSN_OVERRIDE" ]; then
@@ -813,8 +813,8 @@ step_detect() {
 
   local found=()
   [ -f "$APP_DIR/.env" ] && found+=("$APP_DIR/.env")
-  [ -f "$APP_DIR/qun-idp.conf" ] && found+=("$APP_DIR/qun-idp.conf")
-  [ -x "$APP_DIR/qun-idp" ] && found+=("$APP_DIR/qun-idp")
+  [ -f "$APP_DIR/qbot-idprovider.conf" ] && found+=("$APP_DIR/qbot-idprovider.conf")
+  [ -x "$APP_DIR/qbot-idprovider" ] && found+=("$APP_DIR/qbot-idprovider")
   [ -f "/etc/systemd/system/${SERVICE}.service" ] && found+=("/etc/systemd/system/${SERVICE}.service")
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$SERVICE"; then found+=("docker:$SERVICE"); fi
@@ -909,7 +909,7 @@ step_deps() {
       if [ "$USE_NATIVE" -eq 1 ]; then REDIS_MODE="native"; else REDIS_MODE="docker"; fi
     fi
     if [ -z "$SQLITE_PATH" ]; then
-      if [ "$DEPLOY_MODE" = "docker" ]; then SQLITE_PATH="/app/data/qun-idp.db"; else SQLITE_PATH="$APP_DIR/qun-idp.db"; fi
+      if [ "$DEPLOY_MODE" = "docker" ]; then SQLITE_PATH="/app/data/qbot-idprovider.db"; else SQLITE_PATH="$APP_DIR/qbot-idprovider.db"; fi
     fi
     case "$DB_TYPE" in mysql|sqlite) ;; *) die "$(t "非法 --db-type: $DB_TYPE" "Invalid --db-type: $DB_TYPE")" 2 ;; esac
     if [ "$DB_TYPE" = "mysql" ]; then
@@ -1192,7 +1192,7 @@ step_proxy() {
   fi
   printf '  1) 跳过（稍后自行配置反代/证书）\n'
   printf '  2) Caddy（自动 HTTPS，需要域名 DNS 指向本机并开放 80/443）\n'
-  printf '  3) nginx（生成 server 配置，证书需放到 /etc/ssl/certs/qun-idp.crt 与 /etc/ssl/private/qun-idp.key）\n'
+  printf '  3) nginx（生成 server 配置，证书需放到 /etc/ssl/certs/qbot-idprovider.crt 与 /etc/ssl/private/qbot-idprovider.key）\n'
   def="1"; case "$PROXY_MODE" in caddy) def="2";; nginx) def="3";; esac
   while :; do
     rc=0
@@ -1207,7 +1207,7 @@ step_proxy() {
       printf '%s\n' "$(t "Caddy 将自动申请证书：请确认域名 $DOMAIN 已解析到本机，且 80/443 可达" "Caddy will obtain certificates automatically: ensure $DOMAIN resolves to this host and 80/443 are reachable")"
     else
       printf '%s\n' "$(t "nginx 需要有效证书文件（可自行签发/用 certbot 申请后放到下列路径）：" "nginx requires valid certificate files (obtain via certbot or your CA):")"
-      printf '  /etc/ssl/certs/qun-idp.crt\n  /etc/ssl/private/qun-idp.key\n'
+      printf '  /etc/ssl/certs/qbot-idprovider.crt\n  /etc/ssl/private/qbot-idprovider.key\n'
     fi
     rc=0
     confirm_yn "确认使用 $PROXY_MODE 反代 $DOMAIN 到 127.0.0.1:8080？" "Use $PROXY_MODE to proxy $DOMAIN to 127.0.0.1:8080?" "y" || rc=$?
@@ -1224,7 +1224,7 @@ step_persist() {
   log "$(t "步骤 8/9：配置持久化方式" "Step 8/9: Configuration persistence mode")"
   if [ "$NON_INTERACTIVE" -eq 1 ]; then
     if [ "$PERSIST_MODE_SET" -eq 0 ] || [ -z "$PERSIST_MODE" ]; then
-      if [ -f "$APP_DIR/qun-idp.conf" ] && [ ! -f "$APP_DIR/.env" ]; then PERSIST_MODE="config-file"; else PERSIST_MODE="env-file"; fi
+      if [ -f "$APP_DIR/qbot-idprovider.conf" ] && [ ! -f "$APP_DIR/.env" ]; then PERSIST_MODE="config-file"; else PERSIST_MODE="env-file"; fi
     fi
     case "$PERSIST_MODE" in env-file|config-file|none) ;; *) die "$(t "非法 --persist-config: $PERSIST_MODE" "Invalid --persist-config: $PERSIST_MODE")" 2 ;; esac
   else
@@ -1234,25 +1234,25 @@ step_persist() {
      写入 $APP_DIR/.env（0600）；systemd 用 EnvironmentFile=$APP_DIR/.env；
      Docker 用 env_file。配置固化在磁盘，重启后自动生效。
   2) config-file
-     写入 $APP_DIR/qun-idp.conf（KEY=VALUE，0600，属主运行用户）；
-     systemd 只用 Environment=CONFIG_FILE=$APP_DIR/qun-idp.conf（unit 不含密钥）；
+     写入 $APP_DIR/qbot-idprovider.conf（KEY=VALUE，0600，属主运行用户）；
+     systemd 只用 Environment=CONFIG_FILE=$APP_DIR/qbot-idprovider.conf（unit 不含密钥）；
      程序读取 CONFIG_FILE（需要新版本二进制支持）。重启后自动生效。
   3) none（不固化配置）
-     不写 qun-idp 管理的持久配置文件；systemd 使用
-     EnvironmentFile=-/etc/qun-idp/qun-idp.env（可选缺失），并生成模板
-     /etc/qun-idp/qun-idp.env.example。
-     必须由外部 secret/配置管理注入 /etc/qun-idp/qun-idp.env，否则服务无法
+     不写 qbot-idprovider 管理的持久配置文件；systemd 使用
+     EnvironmentFile=-/etc/qbot-idprovider/qbot-idprovider.env（可选缺失），并生成模板
+     /etc/qbot-idprovider/qbot-idprovider.env.example。
+     必须由外部 secret/配置管理注入 /etc/qbot-idprovider/qbot-idprovider.env，否则服务无法
      通过健康检查/重启后缺配置；脚本不会在缺失外部文件时宣称部署成功。
 EOF
     def="1"
     case "$PERSIST_MODE" in config-file) def="2";; none) def="3";; esac
-    if [ -f "$APP_DIR/qun-idp.conf" ] && [ ! -f "$APP_DIR/.env" ]; then def="2"; fi
+    if [ -f "$APP_DIR/qbot-idprovider.conf" ] && [ ! -f "$APP_DIR/.env" ]; then def="2"; fi
     while :; do
       rc=0
       choose_from PERSIST_MODE "选择持久化方式（1-3）" "Choose persistence mode (1-3)" "$def" env-file config-file none || rc=$?
       [ "$rc" -eq 2 ] && return 2; [ "$rc" -eq 3 ] && return 3
       if [ "$PERSIST_MODE" = "none" ]; then
-        warn "$(t "none 模式不会把配置写入 /opt/qun-idp；必须外部注入 $EXTERNAL_ENV_FILE，否则服务启动/重启会因缺配置失败" "none mode does not persist config under /opt/qun-idp; you must inject $EXTERNAL_ENV_FILE externally or startup/restart fails")"
+        warn "$(t "none 模式不会把配置写入 /opt/qbot-idprovider；必须外部注入 $EXTERNAL_ENV_FILE，否则服务启动/重启会因缺配置失败" "none mode does not persist config under /opt/qbot-idprovider; you must inject $EXTERNAL_ENV_FILE externally or startup/restart fails")"
         rc=0
         confirm_yn "我了解需要外部注入配置，仍选择 none？" "I understand external injection is required. Continue with none?" "n" || rc=$?
         [ "$rc" -eq 2 ] && return 2; [ "$rc" -eq 3 ] && return 3
@@ -1300,7 +1300,7 @@ step_preview() {
   printf '\n%s\n' "$(t "【将写入/生成的文件】" "[Files to write/generate]")"
   if [ "$PERSIST_MODE" = "none" ]; then
     printf '  - %s (%s)\n' "$TEMPLATE_PATH" "$(file_status "$TEMPLATE_PATH")"
-    printf '  - %s\n' "$(t "不写入 .env / qun-idp.conf（none 模式）" "No .env / qun-idp.conf written (none mode)")"
+    printf '  - %s\n' "$(t "不写入 .env / qbot-idprovider.conf（none 模式）" "No .env / qbot-idprovider.conf written (none mode)")"
   else
     printf '  - %s (%s, 0600)\n' "$TARGET_CONFIG" "$(file_status "$TARGET_CONFIG")"
   fi
@@ -1313,8 +1313,8 @@ step_preview() {
   if [ "$PROXY_MODE" != "none" ] && [ -n "$PROXY_PATH" ]; then
     printf '  - %s (%s)\n' "$PROXY_PATH" "$(file_status "$PROXY_PATH")"
   fi
-  if [ "$GENERATE_ONLY" -ne 1 ] && [ -x "$SRC_DIR/qun-idp" ]; then
-    printf '  - %s/qun-idp (%s)\n' "$APP_DIR" "$(file_status "$APP_DIR/qun-idp")"
+  if [ "$GENERATE_ONLY" -ne 1 ] && [ -x "$SRC_DIR/qbot-idprovider" ]; then
+    printf '  - %s/qbot-idprovider (%s)\n' "$APP_DIR" "$(file_status "$APP_DIR/qbot-idprovider")"
   fi
 
   printf '\n%s\n' "$(t "【将启动的服务/容器/依赖操作】" "[Services/containers/dependency actions]")"
@@ -1358,7 +1358,7 @@ step_preview() {
     printf '  - %s\n' "$(t "无（仅写入 $APP_DIR）" "None (only writes under $APP_DIR)")"
   else
     if [ "$(id -u)" -eq 0 ]; then
-      printf '  - %s\n' "$(t "创建系统用户 qunidp（如不存在）、目录 $APP_DIR（0755）" "Create system user qunidp if missing, directory $APP_DIR (0755)")"
+      printf '  - %s\n' "$(t "创建系统用户 qbotidprovider（如不存在）、目录 $APP_DIR（0755）" "Create system user qbotidprovider if missing, directory $APP_DIR (0755)")"
     fi
     if [ "$DEPLOY_MODE" = "systemd" ]; then
       printf '  - %s\n' "$(t "写入 $UNIT_PATH、daemon-reload、enable/restart $SERVICE" "Write $UNIT_PATH, daemon-reload, enable/restart $SERVICE")"
@@ -1416,7 +1416,7 @@ set_config_owner() {
   if [ "$DEPLOY_MODE" = "docker" ] && [ "$PERSIST_MODE" = "config-file" ]; then
     chown 10001:10001 "$f" 2>/dev/null || true
   else
-    chown qunidp:qunidp "$f" 2>/dev/null || true
+    chown qbotidprovider:qbotidprovider "$f" 2>/dev/null || true
   fi
 }
 
@@ -1426,7 +1426,7 @@ dsn_value() {
   elif [ -n "$MYSQL_DSN_OVERRIDE" ]; then
     printf '%s' "$MYSQL_DSN_OVERRIDE"
   else
-    printf 'qun:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local' "$DB_PASS" "$MYSQL_HOST" "$MYSQL_PORT" "$MYSQL_DB"
+    printf 'qbot:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local' "$DB_PASS" "$MYSQL_HOST" "$MYSQL_PORT" "$MYSQL_DB"
   fi
 }
 
@@ -1436,7 +1436,7 @@ render_config() {
   if [ "$PROXY_MODE" = "caddy" ] || [ "$PROXY_MODE" = "nginx" ]; then trust="true"; fi
   dsn=$(dsn_value)
   cat <<EOF
-# qun-idp 运行配置（由 deploy/install.sh 生成；持久化模式: $PERSIST_MODE）
+# qbot-idprovider 运行配置（由 deploy/install.sh 生成；持久化模式: $PERSIST_MODE）
 # 请勿提交到版本库；权限应为 0600。
 HTTP_ADDR=$HTTP_ADDR
 PUBLIC_BASE_URL=$PUBLIC_URL
@@ -1484,7 +1484,7 @@ render_template() {
   if [ "$PROXY_MODE" = "caddy" ] || [ "$PROXY_MODE" = "nginx" ]; then trust="true"; fi
   dsn=$(dsn_value)
   cat <<EOF
-# qun-idp 外部环境变量模板（persist=none）
+# qbot-idprovider 外部环境变量模板（persist=none）
 # 此文件是示例模板，不含真实密钥。请复制为外部注入文件并填写密钥：
 #   sudo install -m 0600 -o root -g root $EXTERNAL_ENV_FILE
 # 或由外部 secret/配置管理注入；否则服务无法通过健康检查/重启后缺配置。
@@ -1531,7 +1531,7 @@ EOF
 write_config() {
   if [ "$PERSIST_MODE" = "none" ]; then
     local old
-    for old in "$APP_DIR/.env" "$APP_DIR/qun-idp.conf"; do
+    for old in "$APP_DIR/.env" "$APP_DIR/qbot-idprovider.conf"; do
       if [ -f "$old" ]; then
         backup_file "$old"
         rm -f "$old"
@@ -1554,7 +1554,7 @@ write_config() {
     fi
   fi
   case "$PERSIST_MODE" in
-    env-file) old_other="$APP_DIR/qun-idp.conf" ;;
+    env-file) old_other="$APP_DIR/qbot-idprovider.conf" ;;
     config-file) old_other="$APP_DIR/.env" ;;
   esac
   if [ -n "$old_other" ] && [ -f "$old_other" ]; then
@@ -1577,24 +1577,24 @@ generate_unit() {
   if [ "$deps_docker" -eq 1 ]; then after="network-online.target docker.service"; fi
   case "$PERSIST_MODE" in
     env-file) env_lines="EnvironmentFile=$APP_DIR/.env" ;;
-    config-file) env_lines="Environment=CONFIG_FILE=$APP_DIR/qun-idp.conf" ;;
-    none) env_lines="EnvironmentFile=-/etc/qun-idp/qun-idp.env" ;;
+    config-file) env_lines="Environment=CONFIG_FILE=$APP_DIR/qbot-idprovider.conf" ;;
+    none) env_lines="EnvironmentFile=-/etc/qbot-idprovider/qbot-idprovider.env" ;;
   esac
   if [ -f "$path" ]; then backup_file "$path"; fi
   cat > "$path" <<EOF
 [Unit]
-Description=qun-idp (QQ group OIDC identity provider)
-Documentation=https://github.com/lc3124/qun-idp
+Description=qbot-idprovider (QQ group OIDC identity provider)
+Documentation=https://github.com/lc3124/qbot-idprovider
 After=$after
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=qunidp
-Group=qunidp
+User=qbotidprovider
+Group=qbotidprovider
 WorkingDirectory=$APP_DIR
 $env_lines
-ExecStart=$APP_DIR/qun-idp
+ExecStart=$APP_DIR/qbot-idprovider
 Restart=always
 RestartSec=3
 TimeoutStopSec=15
@@ -1618,13 +1618,13 @@ generate_compose_env() {
   [ -n "$mysql_root" ] || mysql_root=$(rand_hex 16)
   MYSQL_ROOT_PASS=$mysql_root
   if [ "$DB_TYPE" = "sqlite" ]; then
-    dsn="file:/app/data/qun-idp.db?_pragma=busy_timeout(5000)"
+    dsn="file:/app/data/qbot-idprovider.db?_pragma=busy_timeout(5000)"
   elif [ "$MYSQL_MODE" = "docker" ]; then
-    dsn="qun:${mysql_pass}@tcp(mysql:3306)/${MYSQL_DB}?charset=utf8mb4&parseTime=True&loc=Local"
+    dsn="qbot:${mysql_pass}@tcp(mysql:3306)/${MYSQL_DB}?charset=utf8mb4&parseTime=True&loc=Local"
   else
     local host="$MYSQL_HOST"
     case "$host" in 127.0.0.1|localhost) host="host.docker.internal" ;; esac
-    dsn="qun:${mysql_pass}@tcp(${host}:${MYSQL_PORT})/${MYSQL_DB}?charset=utf8mb4&parseTime=True&loc=Local"
+    dsn="qbot:${mysql_pass}@tcp(${host}:${MYSQL_PORT})/${MYSQL_DB}?charset=utf8mb4&parseTime=True&loc=Local"
   fi
   if [ "$REDIS_MODE" = "docker" ]; then
     redis_addr="redis:6379"
@@ -1641,10 +1641,10 @@ MYSQL_ROOT_PASSWORD="$mysql_root"
 MYSQL_PASSWORD="$mysql_pass"
 MYSQL_DB="$MYSQL_DB"
 MYSQL_USER="$MYSQL_USER"
-QUN_IDP_MYSQL_DSN="$(conf_escape "$dsn")"
-QUN_IDP_REDIS_ADDR="$redis_addr"
-QUN_IDP_REDIS_PASSWORD="$(conf_escape "$redis_pass")"
-QUN_IDP_EXTERNAL_ENV_FILE="$EXTERNAL_ENV_FILE"
+QBOT_IDPROVIDER_MYSQL_DSN="$(conf_escape "$dsn")"
+QBOT_IDPROVIDER_REDIS_ADDR="$redis_addr"
+QBOT_IDPROVIDER_REDIS_PASSWORD="$(conf_escape "$redis_pass")"
+QBOT_IDPROVIDER_EXTERNAL_ENV_FILE="$EXTERNAL_ENV_FILE"
 EOF
   )
   chmod 600 "$path"
@@ -1661,7 +1661,7 @@ generate_compose() {
   if [ -f "$path" ]; then backup_file "$path"; fi
   {
     cat <<EOF
-# qun-idp Docker Compose（由 deploy/install.sh 生成；持久化模式: $PERSIST_MODE）
+# qbot-idprovider Docker Compose（由 deploy/install.sh 生成；持久化模式: $PERSIST_MODE）
 services:
   app:
     image: ${IMAGE}
@@ -1674,7 +1674,7 @@ EOF
 EOF
     fi
     cat <<EOF
-    container_name: qun-idp
+    container_name: qbot-idprovider
     restart: unless-stopped
 EOF
     case "$PERSIST_MODE" in
@@ -1688,17 +1688,17 @@ EOF
         cat <<EOF
     user: "10001:10001"
 EOF
-        app_volumes+=("./qun-idp.conf:/app/qun-idp.conf:ro")
+        app_volumes+=("./qbot-idprovider.conf:/app/qbot-idprovider.conf:ro")
         ;;
       none)
         cat <<EOF
     env_file:
-      - \${QUN_IDP_EXTERNAL_ENV_FILE:-/etc/qun-idp/qun-idp.env}
+      - \${QBOT_IDPROVIDER_EXTERNAL_ENV_FILE:-/etc/qbot-idprovider/qbot-idprovider.env}
 EOF
         ;;
     esac
     if [ "$DB_TYPE" = "sqlite" ]; then
-      app_volumes+=("qun-idp-data:/app/data")
+      app_volumes+=("qbot-idprovider-data:/app/data")
     fi
     if [ "${#app_volumes[@]}" -gt 0 ]; then
       printf '    volumes:\n'
@@ -1708,13 +1708,13 @@ EOF
     cat <<EOF
     environment:
       HTTP_ADDR: ":8080"
-      MYSQL_DSN: "\${QUN_IDP_MYSQL_DSN}"
-      REDIS_ADDR: "\${QUN_IDP_REDIS_ADDR}"
-      REDIS_PASSWORD: "\${QUN_IDP_REDIS_PASSWORD:-}"
+      MYSQL_DSN: "\${QBOT_IDPROVIDER_MYSQL_DSN}"
+      REDIS_ADDR: "\${QBOT_IDPROVIDER_REDIS_ADDR}"
+      REDIS_PASSWORD: "\${QBOT_IDPROVIDER_REDIS_PASSWORD:-}"
 EOF
     if [ "$PERSIST_MODE" = "config-file" ]; then
       cat <<EOF
-      CONFIG_FILE: /app/qun-idp.conf
+      CONFIG_FILE: /app/qbot-idprovider.conf
 EOF
     fi
     cat <<EOF
@@ -1750,7 +1750,7 @@ EOF
 
   mysql:
     image: mysql:8.4
-    container_name: qun-idp-mysql
+    container_name: qbot-idprovider-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -1778,7 +1778,7 @@ EOF
 
   redis:
     image: redis:7-alpine
-    container_name: qun-idp-redis
+    container_name: qbot-idprovider-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
@@ -1798,7 +1798,7 @@ volumes:
 EOF
     if [ "$DB_TYPE" = "mysql" ] && [ "$MYSQL_MODE" = "docker" ]; then printf '  mysql-data:\n'; fi
     if [ "$REDIS_MODE" = "docker" ]; then printf '  redis-data:\n'; fi
-    if [ "$DB_TYPE" = "sqlite" ]; then printf '  qun-idp-data:\n'; fi
+    if [ "$DB_TYPE" = "sqlite" ]; then printf '  qbot-idprovider-data:\n'; fi
   } > "$path"
   chmod 644 "$path"
   log "$(t "已生成 Docker Compose 文件 $path" "Generated Docker Compose file $path")"
@@ -1807,7 +1807,7 @@ EOF
 render_proxy_config() {
   if [ "$PROXY_MODE" = "caddy" ]; then
     cat <<EOF
-# qun-idp Caddy 反代（由 deploy/install.sh 生成）
+# qbot-idprovider Caddy 反代（由 deploy/install.sh 生成）
 $DOMAIN {
 	encode zstd gzip
 	header {
@@ -1820,7 +1820,7 @@ $DOMAIN {
 EOF
   elif [ "$PROXY_MODE" = "nginx" ]; then
     cat <<EOF
-# qun-idp nginx 反代（由 deploy/install.sh 生成）
+# qbot-idprovider nginx 反代（由 deploy/install.sh 生成）
 server {
     listen 80;
     listen [::]:80;
@@ -1833,8 +1833,8 @@ server {
     listen [::]:443 ssl http2;
     server_name $DOMAIN;
 
-    ssl_certificate     /etc/ssl/certs/qun-idp.crt;
-    ssl_certificate_key /etc/ssl/private/qun-idp.key;
+    ssl_certificate     /etc/ssl/certs/qbot-idprovider.crt;
+    ssl_certificate_key /etc/ssl/private/qbot-idprovider.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_prefer_server_ciphers off;
 
@@ -1868,20 +1868,20 @@ write_proxy_config() {
 }
 
 install_binary() {
-  [ -x "$SRC_DIR/qun-idp" ] || return 1
-  if [ -f "$APP_DIR/qun-idp" ]; then backup_file "$APP_DIR/qun-idp"; fi
-  install -m 0755 "$SRC_DIR/qun-idp" "$APP_DIR/qun-idp"
-  log "$(t "已安装二进制 $APP_DIR/qun-idp" "Installed binary $APP_DIR/qun-idp")"
+  [ -x "$SRC_DIR/qbot-idprovider" ] || return 1
+  if [ -f "$APP_DIR/qbot-idprovider" ]; then backup_file "$APP_DIR/qbot-idprovider"; fi
+  install -m 0755 "$SRC_DIR/qbot-idprovider" "$APP_DIR/qbot-idprovider"
+  log "$(t "已安装二进制 $APP_DIR/qbot-idprovider" "Installed binary $APP_DIR/qbot-idprovider")"
   return 0
 }
 
 ensure_user() {
   if [ "$GENERATE_ONLY" -eq 1 ] || [ "$(id -u)" -ne 0 ]; then return 0; fi
-  if ! id qunidp >/dev/null 2>&1; then
+  if ! id qbotidprovider >/dev/null 2>&1; then
     local nologin
     nologin=$(command -v nologin 2>/dev/null || echo /usr/sbin/nologin)
-    useradd --system --no-create-home --shell "$nologin" qunidp 2>/dev/null || true
-    log "$(t "已创建系统用户 qunidp" "Created system user qunidp")"
+    useradd --system --no-create-home --shell "$nologin" qbotidprovider 2>/dev/null || true
+    log "$(t "已创建系统用户 qbotidprovider" "Created system user qbotidprovider")"
   fi
 }
 
@@ -1902,7 +1902,7 @@ ensure_docker_ready() {
 start_docker_mysql() {
   ensure_docker_ready || return 1
   local tmp_env
-  tmp_env=$(mktemp "${TMPDIR:-/tmp}/qun-idp-mysql.XXXXXX")
+  tmp_env=$(mktemp "${TMPDIR:-/tmp}/qbot-idprovider-mysql.XXXXXX")
   chmod 600 "$tmp_env"
   trap 'rm -f "$tmp_env"' RETURN
   [ -n "$MYSQL_ROOT_PASS" ] || MYSQL_ROOT_PASS=$(rand_hex 16)
@@ -2078,19 +2078,19 @@ print_diagnostics() {
   fi
   if [ "$DEPLOY_MODE" = "docker" ]; then
     printf '%s\n' "  docker ps -a" >&2
-    printf '%s\n' "  docker logs --tail 80 qun-idp" >&2
+    printf '%s\n' "  docker logs --tail 80 qbot-idprovider" >&2
     printf '%s\n' "  docker compose --env-file $COMPOSE_ENV_PATH -f $COMPOSE_PATH ps" >&2
   else
     printf '%s\n' "  systemctl status $SERVICE --no-pager" >&2
     printf '%s\n' "  journalctl -u $SERVICE -n 80 --no-pager" >&2
   fi
   printf '%s\n' "  ss -ltnp | grep -E ':8080|:3306|:6379'" >&2
-  printf '%s\n' "$(t "  日志位置: systemd 用 journalctl -u $SERVICE；Docker 用 docker logs qun-idp" "  Logs: systemd via journalctl -u $SERVICE; Docker via docker logs qun-idp")" >&2
+  printf '%s\n' "$(t "  日志位置: systemd 用 journalctl -u $SERVICE；Docker 用 docker logs qbot-idprovider" "  Logs: systemd via journalctl -u $SERVICE; Docker via docker logs qbot-idprovider")" >&2
 }
 
 verify_health() {
   local base="http://127.0.0.1:${HTTP_PORT}" i ok=0 disc jwks
-  local timeout=${QUN_IDP_HEALTH_TIMEOUT:-30}
+  local timeout=${QBOT_IDPROVIDER_HEALTH_TIMEOUT:-30}
   log "$(t "等待服务通过健康检查（最多 ${timeout} 秒）" "Waiting for health check (up to ${timeout}s)")"
   for i in $(seq 1 "$timeout"); do
     if http_get_ok "$base/healthz"; then ok=1; break; fi
@@ -2129,12 +2129,12 @@ supports_admin_create() {
 run_admin_create() { # username password
   local user=$1 pass=$2 bin_cmd=""
   if [ "$DEPLOY_MODE" = "docker" ]; then
-    bin_cmd="docker exec -i qun-idp /app/qun-idp"
+    bin_cmd="docker exec -i qbot-idprovider /app/qbot-idprovider"
   else
-    bin_cmd="$APP_DIR/qun-idp"
+    bin_cmd="$APP_DIR/qbot-idprovider"
   fi
   if ! supports_admin_create "$bin_cmd"; then
-    warn "$(t "当前二进制不支持 admin create 子命令；请稍后手动初始化管理员（新版命令：qun-idp admin create --username <name> --password-stdin）" "This binary does not support the admin create subcommand; initialize later (new command: qun-idp admin create --username <name> --password-stdin)")"
+    warn "$(t "当前二进制不支持 admin create 子命令；请稍后手动初始化管理员（新版命令：qbot-idprovider admin create --username <name> --password-stdin）" "This binary does not support the admin create subcommand; initialize later (new command: qbot-idprovider admin create --username <name> --password-stdin)")"
     return 1
   fi
   if printf '%s\n' "$pass" | $bin_cmd admin create --username "$user" --password-stdin >/dev/null 2>&1; then
@@ -2147,7 +2147,7 @@ run_admin_create() { # username password
 
 print_admin_manual() {
   printf '%s\n' "$(t "管理员初始化（新版本二进制支持时）：" "Admin initialization (when supported by the binary):")"
-  printf '%s\n' "  printf '%s\\n' '<密码>' | qun-idp admin create --username admin --password-stdin"
+  printf '%s\n' "  printf '%s\\n' '<密码>' | qbot-idprovider admin create --username admin --password-stdin"
 }
 
 admin_init_step() {
@@ -2156,7 +2156,7 @@ admin_init_step() {
     return 0
   fi
   local bin_cmd=""
-  if [ "$DEPLOY_MODE" = "docker" ]; then bin_cmd="docker exec -i qun-idp /app/qun-idp"; else bin_cmd="$APP_DIR/qun-idp"; fi
+  if [ "$DEPLOY_MODE" = "docker" ]; then bin_cmd="docker exec -i qbot-idprovider /app/qbot-idprovider"; else bin_cmd="$APP_DIR/qbot-idprovider"; fi
   if [ -n "$ADMIN_USER" ] && [ "$ADMIN_PASSWORD_STDIN" -eq 1 ]; then
     local pw=""
     IFS= read -r pw || true
@@ -2213,7 +2213,7 @@ print_summary() {
   if [ "$GENERATE_ONLY" -eq 1 ]; then
     printf '%s\n' "$(t "================ 已生成部署文件（未执行） ================" "================ Deployment files generated (not executed) ================")"
   else
-    printf '%s\n' "$(t "================ qun-idp 部署完成 ================" "================ qun-idp deployment complete ================")"
+    printf '%s\n' "$(t "================ qbot-idprovider 部署完成 ================" "================ qbot-idprovider deployment complete ================")"
   fi
   printf '%s\n' "$(t "部署方式   : $DEPLOY_MODE" "Deploy mode : $DEPLOY_MODE")"
   printf '%s\n' "$(t "持久化方式 : $PERSIST_MODE" "Persistence : $PERSIST_MODE")"
@@ -2289,12 +2289,12 @@ print_summary() {
   if [ "$PROXY_MODE" = "none" ] && [ "$GENERATE_ONLY" -ne 1 ]; then
     printf '%s\n' "$(t "4) 尚未配置反代：请将 $PUBLIC_URL 反代到 127.0.0.1:8080 并确保 HTTPS 证书有效" "4) No reverse proxy configured: proxy $PUBLIC_URL to 127.0.0.1:8080 with a valid HTTPS certificate")"
   elif [ "$PROXY_MODE" = "nginx" ] && [ "$GENERATE_ONLY" -ne 1 ]; then
-    printf '%s\n' "$(t "4) nginx：请确认证书 /etc/ssl/certs/qun-idp.crt 与 /etc/ssl/private/qun-idp.key 已就位并 reload nginx" "4) nginx: ensure /etc/ssl/certs/qun-idp.crt and /etc/ssl/private/qun-idp.key exist and reload nginx")"
+    printf '%s\n' "$(t "4) nginx：请确认证书 /etc/ssl/certs/qbot-idprovider.crt 与 /etc/ssl/private/qbot-idprovider.key 已就位并 reload nginx" "4) nginx: ensure /etc/ssl/certs/qbot-idprovider.crt and /etc/ssl/private/qbot-idprovider.key exist and reload nginx")"
   fi
   if [ "$GENERATE_ONLY" -eq 1 ]; then
     printf '%s\n' "$(t "仅生成模式：未修改系统；请检查 $APP_DIR 下生成文件后按需部署" "Generate-only: no system changes; review files under $APP_DIR and deploy as needed")"
   else
-    printf '%s\n' "$(t "日志/状态：systemd 用 systemctl status $SERVICE / journalctl -u $SERVICE；Docker 用 docker logs qun-idp" "Logs/status: systemd via systemctl status $SERVICE / journalctl -u $SERVICE; Docker via docker logs qun-idp")"
+    printf '%s\n' "$(t "日志/状态：systemd 用 systemctl status $SERVICE / journalctl -u $SERVICE；Docker 用 docker logs qbot-idprovider" "Logs/status: systemd via systemctl status $SERVICE / journalctl -u $SERVICE; Docker via docker logs qbot-idprovider")"
     printf '%s\n' "$(t "备份：请定期备份数据库与 signing_keys；旧文件备份后缀为 .bak-$TS" "Backups: back up database and signing_keys regularly; old files were backed up with suffix .bak-$TS")"
   fi
   printf '%s\n' "$(t "===================================================" "===================================================")"
@@ -2305,18 +2305,18 @@ execute_generate() {
   if [ "$GENERATE_ONLY" -ne 1 ]; then
     ensure_user
     ensure_dir "$APP_DIR" 0755
-    if [ "$(id -u)" -eq 0 ]; then chown qunidp:qunidp "$APP_DIR" 2>/dev/null || true; fi
+    if [ "$(id -u)" -eq 0 ]; then chown qbotidprovider:qbotidprovider "$APP_DIR" 2>/dev/null || true; fi
   fi
-  if [ -x "$SRC_DIR/qun-idp" ] && [ "$GENERATE_ONLY" -ne 1 ]; then
+  if [ -x "$SRC_DIR/qbot-idprovider" ] && [ "$GENERATE_ONLY" -ne 1 ]; then
     install_binary || true
   elif [ "$GENERATE_ONLY" -eq 1 ]; then
-    log "$(t "仅生成模式：跳过二进制安装（如存在 $SRC_DIR/qun-idp 也不复制）" "Generate-only: skipping binary install")"
+    log "$(t "仅生成模式：跳过二进制安装（如存在 $SRC_DIR/qbot-idprovider 也不复制）" "Generate-only: skipping binary install")"
   fi
   write_config
   if [ "$PERSIST_MODE" = "config-file" ] && [ "$GENERATE_ONLY" -ne 1 ]; then
-    if [ -x "$APP_DIR/qun-idp" ]; then
+    if [ -x "$APP_DIR/qbot-idprovider" ]; then
       local help_out=""
-      help_out=$("$APP_DIR/qun-idp" --help 2>&1 || true)
+      help_out=$("$APP_DIR/qbot-idprovider" --help 2>&1 || true)
       if ! printf '%s' "$help_out" | grep -q "admin"; then
         warn "$(t "未检测到二进制包含新配置/管理功能；config-file 模式需要支持 CONFIG_FILE 的版本" "Binary may not support CONFIG_FILE/admin; config-file mode requires a newer build")"
       fi
@@ -2362,8 +2362,8 @@ execute_deploy() {
       if ! command -v nginx >/dev/null 2>&1; then
         install_native_packages nginx || warn "$(t "自动安装 nginx 失败，请手动安装" "Failed to install nginx automatically; install manually")"
       fi
-      if [ ! -f /etc/ssl/certs/qun-idp.crt ] || [ ! -f /etc/ssl/private/qun-idp.key ]; then
-        warn "$(t "nginx 证书文件缺失：请放置 /etc/ssl/certs/qun-idp.crt 与 /etc/ssl/private/qun-idp.key 后 reload nginx" "nginx certificate files missing: place /etc/ssl/certs/qun-idp.crt and /etc/ssl/private/qun-idp.key then reload nginx")"
+      if [ ! -f /etc/ssl/certs/qbot-idprovider.crt ] || [ ! -f /etc/ssl/private/qbot-idprovider.key ]; then
+        warn "$(t "nginx 证书文件缺失：请放置 /etc/ssl/certs/qbot-idprovider.crt 与 /etc/ssl/private/qbot-idprovider.key 后 reload nginx" "nginx certificate files missing: place /etc/ssl/certs/qbot-idprovider.crt and /etc/ssl/private/qbot-idprovider.key then reload nginx")"
       fi
       if command -v nginx >/dev/null 2>&1; then
         if nginx -t >/dev/null 2>&1; then
@@ -2425,7 +2425,7 @@ execute_deploy() {
 TS=$(date +%Y%m%d-%H%M%S)
 compute_paths
 
-log "$(t "qun-idp 部署向导（语言: zh；--lang=en 可切换英文）" "qun-idp deployment wizard (language: en; --lang=zh switches to Chinese)")"
+log "$(t "qbot-idprovider 部署向导（语言: zh；--lang=en 可切换英文）" "qbot-idprovider deployment wizard (language: en; --lang=zh switches to Chinese)")"
 
 CURRENT_STEP=1
 while [ "$CURRENT_STEP" -le 9 ]; do

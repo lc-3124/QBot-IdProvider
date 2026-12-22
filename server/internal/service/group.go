@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 // LearnGroup 登记机器人见过的群（仅用于诊断；授权只认白名单）。

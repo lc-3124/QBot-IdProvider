@@ -30,7 +30,7 @@ func clearConfigEnv(t *testing.T) {
 
 func writeTempConfig(t *testing.T, content string) string {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "qun-idp.conf")
+	p := filepath.Join(t.TempDir(), "qbot-idprovider.conf")
 	if err := os.WriteFile(p, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}

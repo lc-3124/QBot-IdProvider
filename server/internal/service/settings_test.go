@@ -16,8 +16,8 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 func newTestEnvFromConfig(t *testing.T, cfg *config.Config) *testEnv {
@@ -45,7 +45,7 @@ func TestSettingsPriorityAndLock(t *testing.T) {
 	for _, k := range []string{"CONFIG_FILE", "PUBLIC_BASE_URL", "SESSION_SECRET", "MYSQL_DSN", "SITE_NAME", "SITE_TITLE", "SITE_SUBTITLE"} {
 		t.Setenv(k, "")
 	}
-	conf := t.TempDir() + "/qun-idp.conf"
+	conf := t.TempDir() + "/qbot-idprovider.conf"
 	if err := os.WriteFile(conf, []byte(`
 PUBLIC_BASE_URL=http://idp.test
 SESSION_SECRET=0123456789abcdef0123456789abcdef

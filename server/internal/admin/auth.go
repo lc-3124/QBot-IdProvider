@@ -18,7 +18,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 const (
@@ -126,7 +126,7 @@ func SetAdminPassword(db *gorm.DB, username, password string) (*model.Admin, err
 
 // dummyHash 用于账号不存在时做等成本比较，降低用户名枚举的时序差异。
 var dummyHash = func() []byte {
-	h, _ := bcrypt.GenerateFromPassword([]byte("qun-idp-dummy-password"), BcryptCost)
+	h, _ := bcrypt.GenerateFromPassword([]byte("qbot-idprovider-dummy-password"), BcryptCost)
 	return h
 }()
 

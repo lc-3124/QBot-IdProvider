@@ -1,4 +1,4 @@
-module lc3124.xin/qun-idp
+module lc3124.xin/qbot-idprovider
 
 go 1.27.3
 

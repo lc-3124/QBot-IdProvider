@@ -1,12 +1,12 @@
-# qun-idp 部署包（linux-amd64）
+# qbot-idprovider 部署包（linux-amd64）
 
 QQ 群成员身份 → 标准 OIDC，给 OpenList 做准入。
 
 ## 包里有什么
 
 ```
-qun-idp-linux-amd64/
-├── qun-idp                    静态二进制（CGO 关闭，x86-64）
+qbot-idprovider-linux-amd64/
+├── qbot-idprovider                    静态二进制（CGO 关闭，x86-64）
 ├── install.sh                 交互式部署向导 / 非交互部署脚本
 ├── test-install.sh            脚本测试（临时目录 + generate-only）
 ├── .env.example               环境变量样例
@@ -16,7 +16,7 @@ qun-idp-linux-amd64/
 ├── OPENLIST.md                OpenList 本机实测记录
 ├── NOTICE                     代码来源说明
 └── deploy/
-    ├── qun-idp.service        systemd 单元（含 env-file/config-file/none 说明）
+    ├── qbot-idprovider.service        systemd 单元（含 env-file/config-file/none 说明）
     ├── Caddyfile.example      HTTPS 反代示例
     ├── nginx.conf.example     nginx HTTPS 反代示例
     └── docker-compose.yml     MySQL + Redis + app
@@ -25,8 +25,8 @@ qun-idp-linux-amd64/
 ## 最快路径
 
 ```bash
-tar xzf qun-idp-0.1.0-linux-amd64.tar.gz
-cd qun-idp-0.1.0-linux-amd64
+tar xzf qbot-idprovider-0.1.0-linux-amd64.tar.gz
+cd qbot-idprovider-0.1.0-linux-amd64
 
 # 交互式向导（默认中文；--lang=en 英文；自动检测已有安装并备份）
 sudo ./install.sh
@@ -61,10 +61,10 @@ curl -H "Authorization: Bearer <脚本输出的 ADMIN_TOKEN>" \
   http://127.0.0.1:8080/api/diag/groups
 ```
 
-把返回的 `group_openid` 填进 `/opt/qun-idp/.env` 的 `QQBOT_TARGET_GROUPS`，然后：
+把返回的 `group_openid` 填进 `/opt/qbot-idprovider/.env` 的 `QQBOT_TARGET_GROUPS`，然后：
 
 ```bash
-systemctl restart qun-idp
+systemctl restart qbot-idprovider
 ```
 
 ### 2. OpenList 配 SSO
@@ -86,13 +86,13 @@ systemctl restart qun-idp
 ## 手动安装（不用脚本）
 
 ```bash
-sudo mkdir -p /opt/qun-idp
-sudo cp qun-idp /opt/qun-idp/
-sudo cp .env.example /opt/qun-idp/.env
-sudo chmod 600 /opt/qun-idp/.env
+sudo mkdir -p /opt/qbot-idprovider
+sudo cp qbot-idprovider /opt/qbot-idprovider/
+sudo cp .env.example /opt/qbot-idprovider/.env
+sudo chmod 600 /opt/qbot-idprovider/.env
 # 编辑 .env：PUBLIC_BASE_URL / SESSION_SECRET / MYSQL_DSN / REDIS_ADDR / OAuth / QQBot
-sudo cp deploy/qun-idp.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now qun-idp
+sudo cp deploy/qbot-idprovider.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now qbot-idprovider
 ```
 
 细节见 `DEPLOY.md`。
@@ -102,6 +102,6 @@ sudo systemctl daemon-reload && sudo systemctl enable --now qun-idp
 ```bash
 curl -s https://idp.example.com/healthz
 curl -s https://idp.example.com/.well-known/openid-configuration | head -c 300
-systemctl status qun-idp
-journalctl -u qun-idp -f
+systemctl status qbot-idprovider
+journalctl -u qbot-idprovider -f
 ```

@@ -1,8 +1,8 @@
 .PHONY: help deps build server test lint fmt tidy check run devredis docker release clean
 
-BINARY := bin/qun-idp
+BINARY := bin/qbot-idprovider
 VERSION ?= 0.1.0
-PKG := dist/qun-idp-$(VERSION)-linux-amd64
+PKG := dist/qbot-idprovider-$(VERSION)-linux-amd64
 
 help:
 	@echo "用法: make <target>"
@@ -49,7 +49,7 @@ run: build
 	set -a && . ./.env && set +a && ./$(BINARY)
 
 docker:
-	docker build -f deploy/Dockerfile -t qun-idp:local .
+	docker build -f deploy/Dockerfile -t qbot-idprovider:local .
 
 # 生成可直接上传服务器的发布包（linux/amd64）
 release:
@@ -57,10 +57,10 @@ release:
 	mkdir -p "$(PKG)/deploy"
 	cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 		go build -trimpath -ldflags="-s -w -X main.version=$(VERSION)" \
-		-o "$(CURDIR)/$(PKG)/qun-idp" ./cmd/server
+		-o "$(CURDIR)/$(PKG)/qbot-idprovider" ./cmd/server
 	cp deploy/install.sh "$(PKG)/install.sh"
 	cp deploy/test-install.sh "$(PKG)/test-install.sh"
-	cp deploy/qun-idp.service deploy/Caddyfile.example deploy/nginx.conf.example deploy/docker-compose.yml "$(PKG)/deploy/"
+	cp deploy/qbot-idprovider.service deploy/Caddyfile.example deploy/nginx.conf.example deploy/docker-compose.yml "$(PKG)/deploy/"
 	cp deploy/PACKAGE-README.md "$(PKG)/README.md"
 	cp .env.example "$(PKG)/.env.example"
 	cp docs/deploy.md "$(PKG)/DEPLOY.md"
@@ -70,10 +70,10 @@ release:
 	cp NOTICE "$(PKG)/NOTICE"
 	chmod +x "$(PKG)/install.sh" "$(PKG)/test-install.sh"
 	chmod 0644 "$(PKG)/.env.example" "$(PKG)/README.md"
-	cd dist && tar czf "qun-idp-$(VERSION)-linux-amd64.tar.gz" "qun-idp-$(VERSION)-linux-amd64"
-	cd dist && sha256sum "qun-idp-$(VERSION)-linux-amd64.tar.gz" > "qun-idp-$(VERSION)-linux-amd64.tar.gz.sha256"
-	@echo "发布包: dist/qun-idp-$(VERSION)-linux-amd64.tar.gz"
-	@cat "dist/qun-idp-$(VERSION)-linux-amd64.tar.gz.sha256"
+	cd dist && tar czf "qbot-idprovider-$(VERSION)-linux-amd64.tar.gz" "qbot-idprovider-$(VERSION)-linux-amd64"
+	cd dist && sha256sum "qbot-idprovider-$(VERSION)-linux-amd64.tar.gz" > "qbot-idprovider-$(VERSION)-linux-amd64.tar.gz.sha256"
+	@echo "发布包: dist/qbot-idprovider-$(VERSION)-linux-amd64.tar.gz"
+	@cat "dist/qbot-idprovider-$(VERSION)-linux-amd64.tar.gz.sha256"
 
 clean:
 	rm -rf bin dist

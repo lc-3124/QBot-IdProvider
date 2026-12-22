@@ -14,7 +14,7 @@
 | 依赖 | 版本 | 是否必需 | 说明 |
 | --- | --- | --- | --- |
 | MySQL | 8.x | 推荐 | 库要先建好，`utf8mb4`；AutoMigrate 只建表；向导可自动用 Docker/系统包创建 |
-| SQLite | — | 可选 | 设 `MYSQL_DSN=file:./qun-idp.db?...`，适合单机小规模（`--db-type sqlite`） |
+| SQLite | — | 可选 | 设 `MYSQL_DSN=file:./qbot-idprovider.db?...`，适合单机小规模（`--db-type sqlite`） |
 | Redis | 7.x | **必需** | 网页会话与发码限流；没有本地回退；可用 Docker/系统包/已有实例 |
 | 公网 HTTPS 域名 | — | 生产必需 | OIDC issuer、回调、发现文档都基于它 |
 | QQ 机器人 | 官方开放平台 | 必需 | AppID / AppSecret，服务范围要包含「QQ群」 |
@@ -58,7 +58,7 @@ sudo ./install.sh
 覆盖的步骤：
 
 1. **环境检测与已有安装检测**：OS/架构、root/sudo、Docker/pacman/apt、端口 8080/3306/6379
-   占用、NTP 时间同步提示；检测已有 `/opt/qun-idp` 配置、systemd 单元、Docker 容器。
+   占用、NTP 时间同步提示；检测已有 `/opt/qbot-idprovider` 配置、systemd 单元、Docker 容器。
    升级场景会先说明并加载旧配置为默认值，覆盖前备份为 `.bak-时间戳`。
 2. **部署方式**：systemd 裸机 / Docker Compose / 仅生成配置不启动。
 3. **依赖配置**：MySQL（Docker/系统包/已有）或 SQLite；Redis（Docker/系统包/已有地址+密码）；
@@ -72,11 +72,11 @@ sudo ./install.sh
    不知道 `group_openid` 时可留空或填 `PENDING_GROUP`；向导会打印清晰指引：
    把机器人拉进群 → 群里 @机器人 一次 → 用 `ADMIN_TOKEN` 调 `/api/diag/groups` 或管理后台查看。
 7. **反向代理/HTTPS**：Caddy、nginx 或跳过；生成配置并提示证书要求（Caddy 自动 HTTPS 需 80/443；
-   nginx 需把证书放到 `/etc/ssl/certs/qun-idp.crt` 与 `/etc/ssl/private/qun-idp.key`）。
+   nginx 需把证书放到 `/etc/ssl/certs/qbot-idprovider.crt` 与 `/etc/ssl/private/qbot-idprovider.key`）。
 8. **配置持久化方式**：`env-file`（默认）、`config-file`、`none`，详见第 6 节。
 9. **执行前预览**：列出将写入/生成的文件、将启动的服务/容器、将执行的依赖操作、将生成的密钥
    （脱敏显示）、将修改的系统项；请求最终确认（`y` 执行 / `b` 返回 / `q` 取消）。
-10. **执行与验证**：权限设置（目录 0755；`.env`/`qun-idp.conf` 0600 属主运行用户）、
+10. **执行与验证**：权限设置（目录 0755；`.env`/`qbot-idprovider.conf` 0600 属主运行用户）、
     备份旧文件（`.bak-YYYYmmdd-HHMMSS`）、安装/启动服务、等待 `/healthz`、验证
     `/.well-known/openid-configuration` 与 `/oauth/jwks.json`；失败时输出诊断命令与日志位置。
 11. **收尾**：打印访问地址、管理员初始化（见第 9 节）、OpenList/通用 OIDC 字段、后续步骤。
@@ -87,21 +87,21 @@ sudo ./install.sh
 
 | 方式 | 说明 | 关键产物 |
 | --- | --- | --- |
-| `systemd` | 默认；安装二进制到 `$APP_DIR`，生成 `/etc/systemd/system/qun-idp.service`，按需启动 MySQL/Redis，启动并验证服务 | `/opt/qun-idp/qun-idp`、`/etc/systemd/system/qun-idp.service` |
-| `docker` | 生成 `$APP_DIR/docker-compose.yml` 与 `$APP_DIR/compose.env`（0600，依赖密码不写进 compose），用 `docker compose --env-file compose.env up -d` 启动；镜像默认 `qun-idp:local`（`--image` 可改） | `/opt/qun-idp/docker-compose.yml`、`compose.env` |
-| `config-only` | 只生成配置文件、systemd 单元示例、反代配置到 `$APP_DIR`，不安装软件包、不写 `/etc`、不启动服务；**无需 root** | `$APP_DIR/.env` 或 `qun-idp.conf`、`qun-idp.service`、`Caddyfile`/`nginx.conf` |
+| `systemd` | 默认；安装二进制到 `$APP_DIR`，生成 `/etc/systemd/system/qbot-idprovider.service`，按需启动 MySQL/Redis，启动并验证服务 | `/opt/qbot-idprovider/qbot-idprovider`、`/etc/systemd/system/qbot-idprovider.service` |
+| `docker` | 生成 `$APP_DIR/docker-compose.yml` 与 `$APP_DIR/compose.env`（0600，依赖密码不写进 compose），用 `docker compose --env-file compose.env up -d` 启动；镜像默认 `qbot-idprovider:local`（`--image` 可改） | `/opt/qbot-idprovider/docker-compose.yml`、`compose.env` |
+| `config-only` | 只生成配置文件、systemd 单元示例、反代配置到 `$APP_DIR`，不安装软件包、不写 `/etc`、不启动服务；**无需 root** | `$APP_DIR/.env` 或 `qbot-idprovider.conf`、`qbot-idprovider.service`、`Caddyfile`/`nginx.conf` |
 
 `--generate-only` 可与 `--deploy-mode systemd|docker` 组合：仍按对应方式生成 unit/compose，
 但跳过所有系统变更与启动；未指定 `--deploy-mode` 时等价于 `config-only`，默认写入当前目录下
-`./qun-idp-config`（也可用 `--app-dir` / `APP_DIR` 指定）。
+`./qbot-idprovider-config`（也可用 `--app-dir` / `APP_DIR` 指定）。
 
 ## 6. 三种配置持久化模式（`--persist-config`）
 
 | 模式 | 行为 | 重启后 | 注意 |
 | --- | --- | --- | --- |
-| `env-file`（默认） | 写 `$APP_DIR/.env`（0600，属主 `qunidp`）；systemd `EnvironmentFile=$APP_DIR/.env`；Docker `env_file` | 自动加载，兼容现状 | 旧脚本默认行为 |
-| `config-file` | 写 `$APP_DIR/qun-idp.conf`（KEY=VALUE，内容与 `.env` 等价，0600，属主运行用户）；systemd 仅 `Environment=CONFIG_FILE=$APP_DIR/qun-idp.conf`（unit 不含密钥）；Docker 挂载文件并设 `CONFIG_FILE` | 程序按 `env > CONFIG_FILE > settings > 默认` 读取，自动生效 | 需要支持 `CONFIG_FILE` 的新版本二进制；旧二进制会因缺少环境变量启动失败 |
-| `none` | 不写 qun-idp 管理的持久配置；systemd `EnvironmentFile=-/etc/qun-idp/qun-idp.env`（可选缺失），并生成模板 `/etc/qun-idp/qun-idp.env.example`（0600，不含真实密钥）；Docker 生成模板并引用外部 env 文件 | **必须外部注入 `/etc/qun-idp/qun-idp.env`**，否则缺配置、健康检查失败 | 外部文件缺失时正式部署不启动服务并返回退出码 4；generate-only 仅生成文件并明确警告 |
+| `env-file`（默认） | 写 `$APP_DIR/.env`（0600，属主 `qbotidprovider`）；systemd `EnvironmentFile=$APP_DIR/.env`；Docker `env_file` | 自动加载，兼容现状 | 旧脚本默认行为 |
+| `config-file` | 写 `$APP_DIR/qbot-idprovider.conf`（KEY=VALUE，内容与 `.env` 等价，0600，属主运行用户）；systemd 仅 `Environment=CONFIG_FILE=$APP_DIR/qbot-idprovider.conf`（unit 不含密钥）；Docker 挂载文件并设 `CONFIG_FILE` | 程序按 `env > CONFIG_FILE > settings > 默认` 读取，自动生效 | 需要支持 `CONFIG_FILE` 的新版本二进制；旧二进制会因缺少环境变量启动失败 |
+| `none` | 不写 qbot-idprovider 管理的持久配置；systemd `EnvironmentFile=-/etc/qbot-idprovider/qbot-idprovider.env`（可选缺失），并生成模板 `/etc/qbot-idprovider/qbot-idprovider.env.example`（0600，不含真实密钥）；Docker 生成模板并引用外部 env 文件 | **必须外部注入 `/etc/qbot-idprovider/qbot-idprovider.env`**，否则缺配置、健康检查失败 | 外部文件缺失时正式部署不启动服务并返回退出码 4；generate-only 仅生成文件并明确警告 |
 
 详细对照（含生成的 unit/compose 差异与切换备份）见 [`deployment-modes.md`](deployment-modes.md)。
 
@@ -110,8 +110,8 @@ sudo ./install.sh
 - 正式部署（非 generate-only）缺少外部环境文件时，脚本生成模板与部署文件后**不启动**服务/容器，
   打印明确警告与诊断命令，并返回**退出码 4**；不会宣称部署成功。
 - 非交互模式同样返回 4（不返回 0）；CI 应把 4 当作“未完成部署”。
-- 外部文件存在（默认 `/etc/qun-idp/qun-idp.env`，可用 `--external-env-file` /
-  `QUN_IDP_EXTERNAL_ENV_FILE` 覆盖）时按正常流程启动并做健康检查。
+- 外部文件存在（默认 `/etc/qbot-idprovider/qbot-idprovider.env`，可用 `--external-env-file` /
+  `QBOT_IDPROVIDER_EXTERNAL_ENV_FILE` 覆盖）时按正常流程启动并做健康检查。
 - `--generate-only` / `config-only` 下 `none` 只生成模板（退出码 0，输出明确说明未部署）。
 
 切换持久化模式时：旧配置文件先备份为 `<文件>.bak-时间戳` 并移除，避免双份配置同时生效；
@@ -142,10 +142,10 @@ sudo ./install.sh
 | `--redis-addr ADDR` / `--redis-password PASS` / `--redis-db N` | Redis 连接配置 |
 | `--oidc-issuer URL` / `--domain DOMAIN` / `--redirects LIST` | 基础 OIDC 配置；`--redirects` 逗号分隔多个回调 |
 | `--oauth-client-id ID` | 默认 `openlist` |
-| `--session-secret` / `--oauth-client-secret` / `--admin-token` | 自定义密钥；也可用环境变量 `QUN_IDP_SESSION_SECRET`、`QUN_IDP_OAUTH_CLIENT_SECRET`、`QUN_IDP_ADMIN_TOKEN`（避免命令行泄露到 `ps`，推荐环境变量或交互输入） |
+| `--session-secret` / `--oauth-client-secret` / `--admin-token` | 自定义密钥；也可用环境变量 `QBOT_IDPROVIDER_SESSION_SECRET`、`QBOT_IDPROVIDER_OAUTH_CLIENT_SECRET`、`QBOT_IDPROVIDER_ADMIN_TOKEN`（避免命令行泄露到 `ps`，推荐环境变量或交互输入） |
 | `--app-dir DIR` | 安装/生成目录（也可用 `APP_DIR` 环境变量） |
-| `--image IMAGE` | Docker 镜像（默认 `qun-idp:local`） |
-| `--external-env-file PATH` | `none` 模式外部 env 文件（默认 `/etc/qun-idp/qun-idp.env`） |
+| `--image IMAGE` | Docker 镜像（默认 `qbot-idprovider:local`） |
+| `--external-env-file PATH` | `none` 模式外部 env 文件（默认 `/etc/qbot-idprovider/qbot-idprovider.env`） |
 | `--admin-user USER` + `--admin-password-stdin` | 非交互初始化管理员；密码从标准输入读一行，不回显 |
 | `--force` | 非交互模式允许覆盖已有目标配置（覆盖前自动备份 `.bak-时间戳`） |
 | `--non-interactive` | 不交互；缺必填项直接报错 |
@@ -176,7 +176,7 @@ sudo ./deploy/install.sh --non-interactive \
 
 # 仅生成到临时目录（无需 root；用于 CI/审阅/测试）
 ./deploy/install.sh --non-interactive --generate-only \
-  --app-dir /tmp/qun-idp-config \
+  --app-dir /tmp/qbot-idprovider-config \
   --deploy-mode systemd --persist-config config-file \
   --db-type sqlite \
   --public-url https://idp.example.com --openlist-url https://pan.example.com
@@ -215,34 +215,34 @@ printf '%s\n' "$ADMIN_PASSWORD" | sudo ./deploy/install.sh --non-interactive \
 
 ```bash
 # 1) 找到备份（时间戳后缀）
-ls -l /opt/qun-idp/*.bak-* /etc/systemd/system/qun-idp.service.bak-* 2>/dev/null
+ls -l /opt/qbot-idprovider/*.bak-* /etc/systemd/system/qbot-idprovider.service.bak-* 2>/dev/null
 
 # 2) 停止服务（systemd 或 Docker 二选一）
-sudo systemctl stop qun-idp
-# sudo docker compose -f /opt/qun-idp/docker-compose.yml down
+sudo systemctl stop qbot-idprovider
+# sudo docker compose -f /opt/qbot-idprovider/docker-compose.yml down
 
 # 3) 恢复配置 / unit / 二进制 / 反代配置
-sudo cp -a /opt/qun-idp/.env.bak-<TS> /opt/qun-idp/.env
-sudo cp -a /etc/systemd/system/qun-idp.service.bak-<TS> /etc/systemd/system/qun-idp.service
-# 如切换过持久化模式，恢复旧文件后删除新模式文件（例如 qun-idp.conf）
+sudo cp -a /opt/qbot-idprovider/.env.bak-<TS> /opt/qbot-idprovider/.env
+sudo cp -a /etc/systemd/system/qbot-idprovider.service.bak-<TS> /etc/systemd/system/qbot-idprovider.service
+# 如切换过持久化模式，恢复旧文件后删除新模式文件（例如 qbot-idprovider.conf）
 
 # 4) 重新加载并启动
 sudo systemctl daemon-reload
-sudo systemctl restart qun-idp
+sudo systemctl restart qbot-idprovider
 curl -fsS http://127.0.0.1:8080/healthz
 ```
 
 ### 卸载
 
 ```bash
-sudo systemctl disable --now qun-idp
-sudo rm -f /etc/systemd/system/qun-idp.service
+sudo systemctl disable --now qbot-idprovider
+sudo rm -f /etc/systemd/system/qbot-idprovider.service
 sudo systemctl daemon-reload
-# 反代：恢复/删除 /etc/caddy/Caddyfile 或 /etc/nginx/conf.d/qun-idp.conf 后 reload
-# Docker：docker compose -f /opt/qun-idp/docker-compose.yml down
+# 反代：恢复/删除 /etc/caddy/Caddyfile 或 /etc/nginx/conf.d/qbot-idprovider.conf 后 reload
+# Docker：docker compose -f /opt/qbot-idprovider/docker-compose.yml down
 # 数据与配置按需保留/删除：
-#   /opt/qun-idp（含数据库/SQLite、配置、备份）
-#   /etc/qun-idp/qun-idp.env（none 模式外部注入文件）
+#   /opt/qbot-idprovider（含数据库/SQLite、配置、备份）
+#   /etc/qbot-idprovider/qbot-idprovider.env（none 模式外部注入文件）
 ```
 
 ## 9. 管理员初始化
@@ -250,7 +250,7 @@ sudo systemctl daemon-reload
 新版本二进制支持：
 
 ```bash
-qun-idp admin create --username admin --password-stdin
+qbot-idprovider admin create --username admin --password-stdin
 ```
 
 - 交互式向导在健康检查通过后会检测二进制是否支持 `admin create`，支持则询问管理员用户名/密码
@@ -264,10 +264,10 @@ printf '%s\n' "$ADMIN_PASSWORD" | sudo ./deploy/install.sh --non-interactive ...
 - 手动执行（systemd）：
 
 ```bash
-sudo -u qunidp sh -c "printf '%s\n' '<密码>' | /opt/qun-idp/qun-idp admin create --username admin --password-stdin"
+sudo -u qbotidprovider sh -c "printf '%s\n' '<密码>' | /opt/qbot-idprovider/qbot-idprovider admin create --username admin --password-stdin"
 ```
 
-（Docker：`docker exec -i qun-idp /app/qun-idp admin create --username admin --password-stdin`）
+（Docker：`docker exec -i qbot-idprovider /app/qbot-idprovider admin create --username admin --password-stdin`）
 
 ## 10. 验证与健康检查
 
@@ -290,9 +290,9 @@ curl -fsS https://idp.example.com/healthz
 
 - **Caddy**（`--with-caddy` / `--proxy caddy`）：自动 HTTPS；需要域名解析到本机且 80/443 可达。
   正式部署写入 `/etc/caddy/Caddyfile`，生成示例见 [`../deploy/Caddyfile.example`](../deploy/Caddyfile.example)。
-- **nginx**（`--with-nginx` / `--proxy nginx`）：正式部署写入 `/etc/nginx/conf.d/qun-idp.conf`，
+- **nginx**（`--with-nginx` / `--proxy nginx`）：正式部署写入 `/etc/nginx/conf.d/qbot-idprovider.conf`，
   生成示例见 [`../deploy/nginx.conf.example`](../deploy/nginx.conf.example)。需自备有效证书到
-  `/etc/ssl/certs/qun-idp.crt` 与 `/etc/ssl/private/qun-idp.key`，然后 `nginx -t && systemctl reload nginx`。
+  `/etc/ssl/certs/qbot-idprovider.crt` 与 `/etc/ssl/private/qbot-idprovider.key`，然后 `nginx -t && systemctl reload nginx`。
   证书缺失时脚本会明确警告且不会把 `nginx -t` 失败当成成功。
 - **跳过**（`--proxy none`）：自行配置反代；生成的 `TRUST_PROXY=false`。若之后放在可信反代后，
   请把配置中的 `TRUST_PROXY` 改为 `true`（仅反代后使用，直连暴露时保持 `false`，否则 XFF 可伪造）。
@@ -329,7 +329,7 @@ QQBOT_APP_SECRET=...
 QQBOT_TARGET_GROUPS=<group_openid>             # fail-closed，必须至少一个
 QQBOT_ENABLED=true
 QQBOT_MODE=websocket
-MYSQL_DSN=qun:<pwd>@tcp(127.0.0.1:3306)/qun_idp?charset=utf8mb4&parseTime=True&loc=Local
+MYSQL_DSN=qbot:<pwd>@tcp(127.0.0.1:3306)/qbot_idprovider?charset=utf8mb4&parseTime=True&loc=Local
 REDIS_ADDR=127.0.0.1:6379
 ```
 
@@ -364,7 +364,7 @@ OpenList 侧（管理员 → 设置 → 单点登录）：
 
 ```bash
 # 机器人进群后，群里 @ 一次
-TOKEN=$(sudo sed -n 's/^ADMIN_TOKEN=//p' /opt/qun-idp/.env)
+TOKEN=$(sudo sed -n 's/^ADMIN_TOKEN=//p' /opt/qbot-idprovider/.env)
 curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/diag/groups
 # 把 group_openid 写进 QQBOT_TARGET_GROUPS（逗号分隔可多个），重启/或管理后台修改
 ```
@@ -373,17 +373,17 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/api/diag/groups
 
 | 现象 | 排查 |
 | --- | --- |
-| 健康检查失败 / 服务起不来 | `systemctl status qun-idp`、`journalctl -u qun-idp -n 80 --no-pager`（Docker：`docker logs qun-idp`）；检查配置文件权限与必填项 |
+| 健康检查失败 / 服务起不来 | `systemctl status qbot-idprovider`、`journalctl -u qbot-idprovider -n 80 --no-pager`（Docker：`docker logs qbot-idprovider`）；检查配置文件权限与必填项 |
 | `config-file` 模式启动报缺少必填环境变量 | 旧二进制不支持 `CONFIG_FILE`：升级二进制，或先用 `--persist-config env-file` |
-| `none` 模式启动失败 / 退出码 4 | 未注入 `/etc/qun-idp/qun-idp.env`：按 `/etc/qun-idp/qun-idp.env.example` 填写真实密钥并设为 0600，再重新运行或手动启动 |
+| `none` 模式启动失败 / 退出码 4 | 未注入 `/etc/qbot-idprovider/qbot-idprovider.env`：按 `/etc/qbot-idprovider/qbot-idprovider.env.example` 填写真实密钥并设为 0600，再重新运行或手动启动 |
 | 端口 8080/3306/6379 被占用 | `ss -ltnp \| grep -E ':8080\|:3306\|:6379'`；停掉冲突服务或改用已有 MySQL/Redis |
-| MySQL 连接失败 | 检查 `MYSQL_DSN`、容器 `docker logs qun-idp-mysql`、root 密码文件 `/opt/qun-idp/.mysql-root-password`（0600） |
+| MySQL 连接失败 | 检查 `MYSQL_DSN`、容器 `docker logs qbot-idprovider-mysql`、root 密码文件 `/opt/qbot-idprovider/.mysql-root-password`（0600） |
 | Webhook 模式报错 | `QQBOT_MODE=webhook` 要求 `PUBLIC_BASE_URL` 为 `https://` 且公网 443/80 可达 |
 | OpenList 拒绝 discovery | 检查 `PUBLIC_BASE_URL`/`OIDC_ISSUER` 是否 HTTPS、证书是否有效、反代是否转发到 `127.0.0.1:8080` |
 | OpenList 登录报 `redirect_uri` 不允许 | 把实际回调地址加入 `OAUTH_ALLOWED_REDIRECTS`（逗号分隔），重启服务 |
 | id_token 被拒绝 / 时间相关错误 | 启用 NTP 同步系统时间 |
-| nginx reload 失败 | 检查证书文件 `/etc/ssl/certs/qun-idp.crt`、`/etc/ssl/private/qun-idp.key` 是否存在；`nginx -t` |
-| Docker 部署提示找不到镜像 | 在仓库源码目录执行（可自动 build），或先 `docker build -f deploy/Dockerfile -t qun-idp:local .`，或 `--image` 指定已有镜像 |
+| nginx reload 失败 | 检查证书文件 `/etc/ssl/certs/qbot-idprovider.crt`、`/etc/ssl/private/qbot-idprovider.key` 是否存在；`nginx -t` |
+| Docker 部署提示找不到镜像 | 在仓库源码目录执行（可自动 build），或先 `docker build -f deploy/Dockerfile -t qbot-idprovider:local .`，或 `--image` 指定已有镜像 |
 | 机器人不响应群消息 | `QQBOT_TARGET_GROUPS` 仍为 `PENDING_GROUP` 或为空（fail-closed）；按第 13 节获取群 openid 并更新后重启 |
 
 ## 15. 测试脚本
@@ -403,9 +403,9 @@ SQLite/已有 Redis、英文模式、密钥不回显、不触碰真实 `/opt`、
 
 - [ ] `PUBLIC_BASE_URL` / `OIDC_ISSUER` 是 HTTPS，且 `OIDC_ISSUER` 上线后不再改
 - [ ] `SESSION_SECRET`、`OAUTH_CLIENT_SECRET`、`ADMIN_TOKEN` 均为随机值且不回显/不入日志
-- [ ] `.env` / `qun-idp.conf` 权限 0600（属主运行用户），模板也不含真实密钥，均不入库
+- [ ] `.env` / `qbot-idprovider.conf` 权限 0600（属主运行用户），模板也不含真实密钥，均不入库
 - [ ] `TRUST_PROXY` 仅在可信反代后为 `true`，直连暴露时为 `false`
-- [ ] `none` 模式的外部 `/etc/qun-idp/qun-idp.env` 权限 0600 且由 secret 管理注入
+- [ ] `none` 模式的外部 `/etc/qbot-idprovider/qbot-idprovider.env` 权限 0600 且由 secret 管理注入
 - [ ] MySQL / Redis 只监听 127.0.0.1
 - [ ] OpenList 游客访问、公开分享已关闭
 - [ ] 群白名单非空（fail-closed）

@@ -13,8 +13,8 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 func newAdminTestDB(t *testing.T) *gorm.DB {
@@ -107,7 +107,7 @@ func TestClientInputValidation(t *testing.T) {
 
 func TestStaticLockedFromConfigFile(t *testing.T) {
 	dir := t.TempDir()
-	p := filepath.Join(dir, "qun-idp.conf")
+	p := filepath.Join(dir, "qbot-idprovider.conf")
 	if err := os.WriteFile(p, []byte("SITE_TITLE=FromConfig\nOPENLIST_URL=https://pan.conf\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

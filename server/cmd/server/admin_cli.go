@@ -13,12 +13,12 @@ import (
 	"golang.org/x/sys/unix"
 	"gorm.io/gorm"
 
-	"lc3124.xin/qun-idp/internal/admin"
-	"lc3124.xin/qun-idp/internal/config"
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/admin"
+	"lc3124.xin/qbot-idprovider/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
-// runAdmin 实现内置的管理员账号子命令：qun-idp admin create|passwd。
+// runAdmin 实现内置的管理员账号子命令：qbot-idprovider admin create|passwd。
 func runAdmin(args []string) error {
 	if len(args) == 0 {
 		return adminUsage()
@@ -38,8 +38,8 @@ func runAdmin(args []string) error {
 
 func adminUsageText() string {
 	return "用法:\n" +
-		"  qun-idp admin create --username <name> [--password-stdin]\n" +
-		"  qun-idp admin passwd --username <name> [--password-stdin]\n"
+		"  qbot-idprovider admin create --username <name> [--password-stdin]\n" +
+		"  qbot-idprovider admin passwd --username <name> [--password-stdin]\n"
 }
 
 func adminUsage() error {

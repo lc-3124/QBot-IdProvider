@@ -22,7 +22,7 @@
 - deploy/install.sh 是交互式安装向导，支持 systemd、Docker Compose 和仅生成配置三种方式；可以选择 MySQL/SQLite、Redis、Caddy/nginx 反向代理；会自动生成密钥、备份旧文件，并验证 /healthz、discovery 和 JWKS。
 - 支持三种配置持久化模式：env-file、config-file、none（外部注入）。
 - 诊断接口 /api/diag/* 通过 ADMIN_TOKEN 鉴权。
-- 提供 ./bin/qun-idp admin create --username ... --password-stdin 用于初始化管理员。
+- 提供 ./bin/qbot-idprovider admin create --username ... --password-stdin 用于初始化管理员。
 
 ## 仓库结构
 server/cmd/server          启动装配与 admin CLI

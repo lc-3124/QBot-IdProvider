@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"lc3124.xin/qun-idp/internal/config"
+	"lc3124.xin/qbot-idprovider/internal/config"
 )
 
 // settingRow 是 settings 表的本地映射（与核心配置体系共享同一张表）。

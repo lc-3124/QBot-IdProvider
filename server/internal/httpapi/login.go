@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"lc3124.xin/qun-idp/internal/service"
+	"lc3124.xin/qbot-idprovider/internal/service"
 )
 
 // handleCreateLoginCode 生成一次性登录码，并把它和当前浏览器绑定。

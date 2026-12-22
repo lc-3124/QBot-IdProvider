@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"lc3124.xin/qun-idp/internal/model"
+	"lc3124.xin/qbot-idprovider/internal/model"
 )
 
 func TestOIDCFullFlowWithPKCE(t *testing.T) {
