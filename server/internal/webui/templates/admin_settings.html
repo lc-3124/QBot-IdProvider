@@ -1,0 +1,48 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>系统设置</h1>
+    <p class="muted">设置保存在 settings 表。优先级：环境变量（只读锁定）&gt; 配置文件 &gt; 数据库设置 &gt; 默认值。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="post" action="/admin/settings" class="settings-form">
+    <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+    {{range .Settings}}
+    <div class="setting-row {{if .ReadOnly}}is-locked{{end}}">
+      <div class="setting-info">
+        <label class="setting-label" for="setting-{{.Key}}">{{.Label}}</label>
+        <p class="muted small">{{.Description}}</p>
+        <p class="small">
+          <span class="badge {{if .Locked}}warn{{else}}ok{{end}}">{{.SourceLabel}}</span>
+          {{if .EnvName}}<span class="muted">环境变量：<code>{{.EnvName}}</code></span>{{end}}
+          {{if .Locked}}<span class="muted">由环境变量管理（只读）</span>{{else if .ReadOnly}}<span class="muted">由配置文件管理（只读）</span>{{end}}
+        </p>
+      </div>
+      <div class="setting-control">
+        {{if eq .Kind "bool"}}
+        <select id="setting-{{.Key}}" name="{{.Key}}" {{if .ReadOnly}}disabled{{end}}>
+          <option value="true" {{if eq .Value "true"}}selected{{end}}>true（开启）</option>
+          <option value="false" {{if eq .Value "false"}}selected{{end}}>false（关闭）</option>
+        </select>
+        {{else if eq .Kind "textarea"}}
+        <textarea id="setting-{{.Key}}" name="{{.Key}}" rows="2" {{if .ReadOnly}}disabled{{end}}>{{.Value}}</textarea>
+        {{else if eq .Kind "csv"}}
+        <textarea id="setting-{{.Key}}" name="{{.Key}}" rows="2" placeholder="group_openid1,group_openid2" {{if .ReadOnly}}disabled{{end}}>{{.Value}}</textarea>
+        {{else if eq .Kind "url"}}
+        <input id="setting-{{.Key}}" type="url" name="{{.Key}}" value="{{.Value}}" placeholder="https://..." {{if .ReadOnly}}disabled{{end}}>
+        {{else}}
+        <input id="setting-{{.Key}}" type="text" name="{{.Key}}" value="{{.Value}}" {{if .ReadOnly}}disabled{{end}}>
+        {{end}}
+        <span class="muted small">键名：<code>{{.Key}}</code> · 默认：{{if .Default}}<code>{{.Default}}</code>{{else}}（空）{{end}}</span>
+      </div>
+    </div>
+    {{end}}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">保存设置</button>
+      <span class="muted small">被环境变量锁定的项不会提交，服务端也会忽略对它们的修改。</span>
+    </div>
+  </form>
+</section>
+{{template "admin_bottom" .}}

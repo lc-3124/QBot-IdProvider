@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{.Title}}{{if .Site.Name}} · {{.Site.Name}}{{end}}</title>
+  <link rel="icon" href="{{.Site.LogoURL}}">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    {{if .Site.LogoURL}}<img class="logo" src="{{.Site.LogoURL}}" alt="{{.Site.Name}}">{{end}}
+    <h1>{{.Title}}</h1>
+  </div>
+  <div class="alert">{{.Message}}</div>
+  {{if .Site.ErrorNotice}}<p>{{.Site.ErrorNotice}}</p>{{end}}
+  <div class="actions">
+    <a class="btn" href="/">返回首页</a>
+    {{if .Site.JoinQQURL}}<a class="btn btn-secondary" href="{{.Site.JoinQQURL}}" target="_blank" rel="noopener noreferrer">加入QQ群</a>{{end}}
+  </div>
+  {{if .Site.Footer}}<footer>{{.Site.Footer}}</footer>{{end}}
+</main>
+</body>
+</html>

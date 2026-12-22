@@ -1,0 +1,43 @@
+{{define "admin_top"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · 管理后台</title>
+  <link rel="icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="admin-body">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-link" href="/admin">
+      <img class="brand-logo" src="/static/logo.png" alt="">
+      <span class="brand-name">管理后台</span>
+    </a>
+    <nav class="admin-nav" aria-label="管理后台导航">
+      <a href="/admin" class="{{if eq .Active "dashboard"}}active{{end}}">仪表盘</a>
+      <a href="/admin/users" class="{{if eq .Active "users"}}active{{end}}">用户</a>
+      <a href="/admin/groups" class="{{if eq .Active "groups"}}active{{end}}">群白名单</a>
+      <a href="/admin/clients" class="{{if eq .Active "clients"}}active{{end}}">OIDC 客户端</a>
+      <a href="/admin/settings" class="{{if eq .Active "settings"}}active{{end}}">系统设置</a>
+      <a href="/admin/audit" class="{{if eq .Active "audit"}}active{{end}}">审计日志</a>
+    </nav>
+    <div class="topbar-user">
+      {{if .Admin}}<span class="who">{{.Admin.Username}}</span>{{end}}
+      <form method="post" action="/admin/logout" class="inline-form">
+        <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+        <button class="btn btn-sm btn-ghost" type="submit">退出</button>
+      </form>
+    </div>
+  </div>
+</header>
+<main class="admin-main">
+  {{if .Flash}}<div class="alert {{.FlashKind}}">{{.Flash}}</div>{{end}}
+{{end}}
+
+{{define "admin_bottom"}}
+</main>
+<script src="/static/admin.js"></script>
+</body>
+</html>
+{{end}}

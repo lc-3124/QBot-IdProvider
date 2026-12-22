@@ -1,0 +1,103 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>OIDC 客户端</h1>
+    <p class="muted">管理 oauth_clients 表中的客户端；密钥只保存 bcrypt 哈希，明文仅在创建/轮换当次响应显示一次。</p>
+  </div>
+</section>
+
+{{if .Secret}}
+<div class="alert warn secret-box">
+  <strong>客户端 {{.SecretClientID}} 的密钥（仅显示一次，请立即保存）：</strong>
+  <code id="client-secret-once" class="secret-value">{{.Secret}}</code>
+  <p class="small">离开本页面后无法再次查看；数据库只保存 bcrypt 哈希。</p>
+</div>
+{{end}}
+
+<section class="panel">
+  <h2>创建客户端</h2>
+  <form method="post" action="/admin/clients/create" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+    <label class="field">
+      <span>名称</span>
+      <input type="text" name="name" maxlength="128" placeholder="例如 OpenList">
+    </label>
+    <label class="field">
+      <span>client_id</span>
+      <input type="text" name="client_id" maxlength="128" required placeholder="例如 openlist">
+    </label>
+    <label class="field field-full">
+      <span>回调地址（每行一个，或逗号分隔；必须是 http/https URL）</span>
+      <textarea name="redirect_uris" rows="3" required placeholder="https://pan.example.com/api/auth/oidc_callback"></textarea>
+    </label>
+    <label class="field field-full">
+      <span>scopes（空格分隔）</span>
+      <input type="text" name="scopes" value="openid profile email" maxlength="255">
+    </label>
+    <div class="field-full">
+      <button class="btn btn-primary" type="submit">创建客户端</button>
+    </div>
+  </form>
+</section>
+
+{{if .LegacyClientID}}
+<section class="panel">
+  <h2>环境变量兼容客户端</h2>
+  <p class="muted small">环境变量 <code>OAUTH_CLIENT_ID</code> 配置的兼容客户端：<code>{{.LegacyClientID}}</code>（只读，由部署配置管理）。</p>
+</section>
+{{end}}
+
+<section class="panel">
+  <h2>已有客户端</h2>
+  {{if .Clients}}
+  {{range .Clients}}
+  <div class="client-card">
+    <div class="client-card-head">
+      <div>
+        <h3><code>{{.ClientID}}</code> <span class="badge {{if .Enabled}}ok{{else}}off{{end}}">{{if .Enabled}}已启用{{else}}已禁用{{end}}</span></h3>
+        <p class="muted small">创建 {{.CreatedAt}} · 更新 {{.UpdatedAt}} · 密钥：已设置（bcrypt 哈希，不回显）</p>
+      </div>
+    </div>
+    <form method="post" action="/admin/clients/{{.ID}}/update" class="form-grid">
+      <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+      <label class="field">
+        <span>名称</span>
+        <input type="text" name="name" value="{{.Name}}" maxlength="128">
+      </label>
+      <label class="field">
+        <span>client_id（不可修改）</span>
+        <input type="text" value="{{.ClientID}}" disabled>
+      </label>
+      <label class="field field-full">
+        <span>回调地址（每行一个，或逗号分隔）</span>
+        <textarea name="redirect_uris" rows="3" required>{{.RedirectURIsTxt}}</textarea>
+      </label>
+      <label class="field field-full">
+        <span>scopes（空格分隔）</span>
+        <input type="text" name="scopes" value="{{.Scopes}}" maxlength="255">
+      </label>
+      <div class="field-full">
+        <button class="btn btn-sm btn-primary" type="submit">保存修改</button>
+      </div>
+    </form>
+    <div class="action-row">
+      <form method="post" action="/admin/clients/{{.ID}}/toggle" class="inline-form">
+        <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+        <button class="btn btn-sm btn-ghost" type="submit">{{if .Enabled}}禁用{{else}}启用{{end}}</button>
+      </form>
+      <form method="post" action="/admin/clients/{{.ID}}/rotate-secret" class="inline-form" data-confirm="确定要轮换密钥吗？旧密钥会立即失效，新密钥只显示一次。">
+        <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+        <button class="btn btn-sm btn-ghost" type="submit">轮换密钥</button>
+      </form>
+      <form method="post" action="/admin/clients/{{.ID}}/delete" class="inline-form" data-confirm="确定要删除该 OIDC 客户端吗？此操作不可恢复。">
+        <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+        <button class="btn btn-sm btn-danger" type="submit">删除</button>
+      </form>
+    </div>
+  </div>
+  {{end}}
+  {{else}}
+  <p class="muted">还没有 OIDC 客户端。</p>
+  {{end}}
+</section>
+{{template "admin_bottom" .}}

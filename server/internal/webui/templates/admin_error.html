@@ -1,0 +1,10 @@
+{{template "admin_top" .}}
+<section class="panel error-panel">
+  <h1>{{.Title}}</h1>
+  <p>{{.Message}}</p>
+  <div class="action-row">
+    <a class="btn btn-sm btn-primary" href="/admin">返回仪表盘</a>
+    <a class="btn btn-sm btn-ghost" href="/admin/login">重新登录</a>
+  </div>
+</section>
+{{template "admin_bottom" .}}

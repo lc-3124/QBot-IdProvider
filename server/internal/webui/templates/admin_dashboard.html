@@ -1,0 +1,60 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>仪表盘</h1>
+    <p class="muted">身份网关运行概览与健康状态。</p>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">用户数</div>
+    <div class="stat-value">{{.Stats.Users}}</div>
+    <a class="stat-link" href="/admin/users">查看用户</a>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">身份数</div>
+    <div class="stat-value">{{.Stats.Identities}}</div>
+    <span class="muted small">QQ 群成员身份记录</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">在白名单群人数</div>
+    <div class="stat-value">{{.Stats.InWhitelist}}</div>
+    <span class="muted small">当前白名单群：{{.WhitelistCount}} 个</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">禁用人数</div>
+    <div class="stat-value">{{.Stats.Disabled}}</div>
+    <span class="muted small">非 active 状态用户</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">活跃 Access Token</div>
+    <div class="stat-value">{{.Stats.ActiveTokens}}</div>
+    <span class="muted small">未撤销且未过期</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">待处理登录码</div>
+    <div class="stat-value">{{.Stats.PendingCodes}}</div>
+    <span class="muted small">未使用且未过期</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>服务健康</h2>
+  <div class="health-row">
+    <div class="health-item">
+      <span class="badge {{if .DBOK}}ok{{else}}err{{end}}">{{if .DBOK}}正常{{else}}异常{{end}}</span>
+      <span>数据库</span>
+    </div>
+    <div class="health-item">
+      <span class="badge {{if .RedisOK}}ok{{else}}err{{end}}">{{if .RedisOK}}正常{{else}}异常{{end}}</span>
+      <span>Redis</span>
+    </div>
+    <div class="health-item">
+      <span class="badge {{if .WhitelistLocked}}warn{{else}}ok{{end}}">{{.WhitelistSource}}</span>
+      <span>群白名单来源（{{.WhitelistCount}} 个群）</span>
+    </div>
+  </div>
+  {{if eq .WhitelistCount 0}}<div class="alert warn">当前群白名单为空：系统处于 fail-closed 状态，将拒绝所有群。请到「群白名单」页面添加允许的群。</div>{{end}}
+</section>
+{{template "admin_bottom" .}}

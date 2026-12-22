@@ -1,0 +1,86 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="/admin/users">← 返回用户列表</a></p>
+    <h1>用户详情</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <dl class="meta-grid">
+    <dt>用户 ID</dt><dd>{{.User.ID}}</dd>
+    <dt>用户名</dt><dd><code>{{.User.Username}}</code></dd>
+    <dt>昵称</dt><dd>{{if .User.Nickname}}{{.User.Nickname}}{{else}}—{{end}}</dd>
+    <dt>状态</dt><dd><span class="badge {{if eq .User.Status "active"}}ok{{else}}off{{end}}">{{.StatusTxt}}</span></dd>
+    <dt>OIDC sub</dt><dd><code>{{.User.Sub}}</code></dd>
+    <dt>最近登录</dt><dd>{{.LastLogin}}</dd>
+    <dt>创建时间</dt><dd>{{.CreatedAt}}</dd>
+    <dt>更新时间</dt><dd>{{.UpdatedAt}}</dd>
+    <dt>白名单群身份</dt><dd>{{if .InAllowedGroup}}<span class="badge ok">当前在白名单群内</span>{{else}}<span class="badge off">不在白名单群内</span>{{end}}</dd>
+    <dt>活跃 Token</dt><dd>{{.ActiveTokens}}</dd>
+  </dl>
+
+  <div class="action-row">
+    {{if ne .User.Status "banned_manual"}}
+    <form method="post" action="/admin/users/{{.User.ID}}/ban" class="inline-form" data-confirm="确定要人工封禁该用户吗？封禁后不会自动恢复，且会撤销其全部令牌。">
+      <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+      <button class="btn btn-sm btn-danger" type="submit">人工封禁</button>
+    </form>
+    {{end}}
+    {{if ne .User.Status "active"}}
+    <form method="post" action="/admin/users/{{.User.ID}}/unban" class="inline-form" data-confirm="确定要解封该用户并恢复为 active 吗？">
+      <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+      <button class="btn btn-sm btn-primary" type="submit">解封（恢复 active）</button>
+    </form>
+    {{end}}
+    <form method="post" action="/admin/users/{{.User.ID}}/revoke-tokens" class="inline-form" data-confirm="确定要撤销该用户全部 access/refresh token 吗？">
+      <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+      <button class="btn btn-sm btn-ghost" type="submit">撤销全部 Token</button>
+    </form>
+  </div>
+  <p class="muted small">解封仅恢复账号状态；登录与 OIDC 授权仍会实时校验群白名单与在群状态（fail-closed）。</p>
+</section>
+
+<section class="panel">
+  <h2>群身份</h2>
+  {{if .Identities}}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>群 OpenID</th><th>群昵称</th><th>在群</th><th>群在白名单</th><th>最近事件</th><th>退群时间</th></tr></thead>
+      <tbody>
+        {{range .Identities}}
+        <tr>
+          <td><code>{{.GroupOpenID}}</code></td>
+          <td>{{if .QQName}}{{.QQName}}{{else}}—{{end}}</td>
+          <td>{{if .InGroup}}<span class="badge ok">在群</span>{{else}}<span class="badge off">不在群</span>{{end}}</td>
+          <td>{{if .Whitelisted}}<span class="badge ok">是</span>{{else}}<span class="badge off">否</span>{{end}}</td>
+          <td>{{.LastEventAt}}</td>
+          <td>{{.LeftAt}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">该用户还没有群身份记录。</p>
+  {{end}}
+</section>
+
+<section class="panel">
+  <h2>最近审计记录</h2>
+  {{if .Audits}}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>详情</th><th>IP</th></tr></thead>
+      <tbody>
+        {{range .Audits}}
+        <tr><td>{{.Time}}</td><td><code>{{.Actor}}</code></td><td>{{.Action}}</td><td>{{.Detail}}</td><td>{{.IP}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">暂无相关审计记录。</p>
+  {{end}}
+</section>
+{{template "admin_bottom" .}}

@@ -1,0 +1,42 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>审计日志</h1>
+    <p class="muted">共 {{.Total}} 条记录，按时间倒序。</p>
+  </div>
+  <form method="get" action="/admin/audit" class="search-form">
+    <input type="search" name="action" value="{{.Action}}" placeholder="按 action 筛选（支持部分匹配）">
+    <button class="btn btn-sm btn-primary" type="submit">筛选</button>
+    {{if .Action}}<a class="btn btn-sm btn-ghost" href="/admin/audit">清空</a>{{end}}
+  </form>
+</section>
+
+<section class="panel">
+  {{if .Logs}}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>目标</th><th>详情</th><th>IP</th></tr></thead>
+      <tbody>
+        {{range .Logs}}
+        <tr>
+          <td class="nowrap">{{.Time}}</td>
+          <td><code>{{.Actor}}</code></td>
+          <td><code>{{.Action}}</code></td>
+          <td>{{if .Target}}{{.Target}}{{else}}—{{end}}</td>
+          <td>{{if .Detail}}{{.Detail}}{{else}}—{{end}}</td>
+          <td>{{if .IP}}{{.IP}}{{else}}—{{end}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    {{if .PrevURL}}<a class="btn btn-sm btn-ghost" href="{{.PrevURL}}">上一页</a>{{end}}
+    <span class="muted small">第 {{.Offset}} 条起 · 每页 {{.Limit}} 条</span>
+    {{if .NextURL}}<a class="btn btn-sm btn-ghost" href="{{.NextURL}}">下一页</a>{{end}}
+  </div>
+  {{else}}
+  <p class="muted">没有符合条件的审计日志。</p>
+  {{end}}
+</section>
+{{template "admin_bottom" .}}

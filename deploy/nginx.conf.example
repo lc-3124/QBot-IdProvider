@@ -1,0 +1,44 @@
+# qun-idp nginx 反代示例
+#
+# 使用前：
+#   1. 把 idp.example.com 替换为实际域名（install.sh 会自动替换）；
+#   2. 准备证书（certbot / 商业证书 / 自签测试），放到：
+#        /etc/ssl/certs/qun-idp.crt
+#        /etc/ssl/private/qun-idp.key
+#   3. 放到 /etc/nginx/conf.d/qun-idp.conf 后执行 nginx -t && systemctl reload nginx
+#   4. qun-idp 只监听 127.0.0.1:8080，HTTPS 证书必须有效（OpenList 会拒绝非 https 的 discovery）
+#
+# 可选：给 OpenList 加第二道实时准入校验（auth_request），见 README「反代（第二道防线）」。
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name idp.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name idp.example.com;
+
+    ssl_certificate     /etc/ssl/certs/qun-idp.crt;
+    ssl_certificate_key /etc/ssl/private/qun-idp.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}

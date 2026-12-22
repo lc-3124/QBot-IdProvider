@@ -1,0 +1,85 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>群白名单</h1>
+    <p class="muted">只有白名单内的群才能使用登录与 OIDC 授权；白名单为空时 fail-closed 拒绝所有群。</p>
+  </div>
+</section>
+
+{{if .EmptyWarning}}
+<div class="alert warn">当前白名单为空：系统将拒绝所有群（fail-closed）。请至少添加一个群。</div>
+{{end}}
+
+<section class="panel">
+  <h2>当前白名单 <span class="badge {{if .Locked}}warn{{else}}ok{{end}}">{{.SourceLabel}}</span></h2>
+  {{if .Locked}}
+  <div class="alert warn">群白名单由 {{.LockedBy}} 管理（只读），此处修改不会保存。</div>
+  {{end}}
+  {{if .Whitelist}}
+  <ul class="plain-list">
+    {{range .Whitelist}}
+    <li class="list-row">
+      <code>{{.}}</code>
+      {{if not $.Locked}}
+      <form method="post" action="/admin/groups/remove" class="inline-form" data-confirm="确定要从白名单移除该群吗？">
+        <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+        <input type="hidden" name="group_openid" value="{{.}}">
+        <button class="btn btn-sm btn-ghost" type="submit">移除</button>
+      </form>
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="muted">白名单为空。</p>
+  {{end}}
+
+  {{if not .Locked}}
+  <form method="post" action="/admin/groups/add" class="inline-form-group">
+    <input type="hidden" name="_csrf" value="{{.CSRFToken}}">
+    <input type="text" name="group_openid" placeholder="输入 group_openid" maxlength="128" required>
+    <button class="btn btn-sm btn-primary" type="submit">加入白名单</button>
+  </form>
+  <p class="muted small">白名单保存在 settings 表，保存后由核心服务实时读取生效。</p>
+  {{end}}
+</section>
+
+<section class="panel">
+  <h2>机器人发现的群</h2>
+  <p class="muted small">仅展示机器人见过的群（诊断用）；授权只认上面的白名单。</p>
+  {{if .Groups}}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>群 OpenID</th><th>名称</th><th>已知成员</th><th>白名单</th><th>机器人加入</th><th>最近事件</th><th>操作</th></tr></thead>
+      <tbody>
+        {{range .Groups}}
+        <tr>
+          <td><code>{{.GroupOpenID}}</code></td>
+          <td>{{if .Name}}{{.Name}}{{else}}—{{end}}</td>
+          <td>{{.KnownMembers}}</td>
+          <td>{{if .Whitelisted}}<span class="badge ok">在白名单</span>{{else}}<span class="badge off">未授权</span>{{end}}</td>
+          <td>{{.BotAddedAt}}{{if .BotRemoved}} <span class="badge off">已移出</span>{{end}}</td>
+          <td>{{.LastEventAt}}</td>
+          <td>
+            {{if and (not .Whitelisted) (not $.Locked)}}
+            <form method="post" action="/admin/groups/add" class="inline-form">
+              <input type="hidden" name="_csrf" value="{{$.CSRFToken}}">
+              <input type="hidden" name="group_openid" value="{{.GroupOpenID}}">
+              <button class="btn btn-sm btn-primary" type="submit">加入白名单</button>
+            </form>
+            {{else if .Whitelisted}}
+            <span class="muted small">已授权</span>
+            {{else}}
+            <span class="muted small">只读</span>
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">机器人还没有发现任何群。</p>
+  {{end}}
+</section>
+{{template "admin_bottom" .}}

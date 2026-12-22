@@ -1,0 +1,40 @@
+{{template "admin_top" .}}
+<section class="page-head">
+  <div>
+    <h1>用户管理</h1>
+    <p class="muted">共 {{.Total}} 个用户（最多显示最近 200 条搜索结果）。</p>
+  </div>
+  <form method="get" action="/admin/users" class="search-form">
+    <input type="search" name="q" value="{{.Query}}" placeholder="搜索用户名 / 昵称 / sub">
+    <button class="btn btn-sm btn-primary" type="submit">搜索</button>
+    {{if .Query}}<a class="btn btn-sm btn-ghost" href="/admin/users">清空</a>{{end}}
+  </form>
+</section>
+
+<section class="panel">
+  {{if .Users}}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>ID</th><th>用户名</th><th>昵称</th><th>状态</th><th>最近登录</th><th>创建时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr>
+          <td>{{.ID}}</td>
+          <td><code>{{.Username}}</code></td>
+          <td>{{if .Nickname}}{{.Nickname}}{{else}}—{{end}}</td>
+          <td><span class="badge {{if eq .Status "active"}}ok{{else}}off{{end}}">{{.StatusTxt}}</span></td>
+          <td>{{.LastLogin}}</td>
+          <td>{{.CreatedAt}}</td>
+          <td><a class="btn btn-sm btn-ghost" href="/admin/users/{{.ID}}">详情</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">没有找到用户。</p>
+  {{end}}
+</section>
+{{template "admin_bottom" .}}

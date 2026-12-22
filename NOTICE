@@ -1,0 +1,9 @@
+qun-idp
+=======
+
+本项目的 QQ 机器人官方 API v2 客户端、WebSocket 网关与 Webhook 校验逻辑，
+改编自 yungnet/qqbot（群签到中心 / qun-oauth）：
+https://cnb.cool/yungnet/qqbot
+
+上游仓库未声明开源许可证；如用于对外分发，请先与上游作者确认授权。
+其余部分（身份模型、登录码、OIDC Provider、页面）为本项目重写。

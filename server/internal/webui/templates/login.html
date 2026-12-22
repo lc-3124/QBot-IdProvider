@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{if .Site.Title}}{{.Site.Title}}{{else}}登录{{end}}</title>
+  <link rel="icon" href="{{.Site.LogoURL}}">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="card" data-next="{{.Next}}">
+  {{if or .Site.LogoURL .Site.Title .Site.Subtitle}}
+  <div class="brand">
+    {{if .Site.LogoURL}}<img class="logo" src="{{.Site.LogoURL}}" alt="{{.Site.Title}}">{{end}}
+    {{if .Site.Title}}<h1>{{.Site.Title}}</h1>{{end}}
+    {{if .Site.Subtitle}}<p class="subtitle">{{.Site.Subtitle}}</p>{{end}}
+  </div>
+  {{end}}
+  {{if .Site.LoginNotice}}<p>{{.Site.LoginNotice}}</p>{{end}}
+  {{if .Site.Copy}}<p>{{.Site.Copy}}</p>{{end}}
+
+  {{if .Denied}}<div class="alert warn">{{.Reason}}</div>{{end}}
+
+  <div class="actions actions-primary">
+    <button class="btn" id="start" type="button">身份认证</button>
+    {{if .Site.JoinQQURL}}<a class="btn btn-secondary" href="{{.Site.JoinQQURL}}" target="_blank" rel="noopener noreferrer">加入QQ群</a>{{end}}
+  </div>
+
+  <section id="panel" hidden>
+    <div class="code-box">
+      <div class="hint">{{.Site.LoginHint}}</div>
+      <div class="code" id="code">······</div>
+      <div class="cmd" id="command">登录 ······</div>
+      <div class="hint">登录码一次性使用：<span id="countdown">5:00</span> 后过期</div>
+    </div>
+    <div class="status"><span class="dot live" id="dot"></span><span id="status">等待群内确认…</span></div>
+    <button class="btn ghost" id="refresh" type="button">换一个登录码</button>
+  </section>
+
+  {{if .Site.Footer}}<footer>{{.Site.Footer}}</footer>{{end}}
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>
