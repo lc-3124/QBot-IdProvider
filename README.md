@@ -14,19 +14,16 @@
 - 用户发起登录时，系统在网页上生成一次性登录码（例如 `K7QP-2MXH`）；浏览器持有 pending Cookie；用户在 QQ 群里 @机器人 登录 码，机器人核实群白名单和码后绑定身份；浏览器再轮询并拿到 OIDC 授权码；
 - 退群后账号被停用并撤销令牌；回群后自动恢复。对已签发 JWT 要即时吊销时，可通过反向代理调用 `/internal/authz` 实现。
 
-## 📸 界面预览
+## 界面预览
 
 | 登录页 | 群内登录码 |
 | --- | --- |
-| <img src="docs/screenshots/login.png" alt="登录页" width="340"> | <img src="docs/screenshots/login-code.png" alt="群内登录码" width="340"> |
-
-<img src="docs/screenshots/admin-dashboard.png" alt="管理后台仪表盘" width="100%">
-
-<img src="docs/screenshots/admin-settings.png" alt="系统设置" width="100%">
+| <img src="docs/screenshots/login.png" alt="登录页" width="300"> | <img src="docs/screenshots/login-code.png" alt="群内登录码" width="300"> |
+|<img src="docs/screenshots/admin-dashboard.png" alt="管理后台仪表盘" width="50%">|<img src="docs/screenshots/admin-settings.png" alt="系统设置" width="50%">|
 
 ---
 
-## ✨ 主要特性
+## 主要特性
 
 - ✅ 实现标准 OIDC 端点：`discovery` / `authorize` / `token` / `userinfo` / `jwks` / `revoke`。
 - ✅ 支持多个 OIDC 客户端，可在后台 `/admin/clients` 增删、停用和轮换密钥；后台只保存 bcrypt 哈希，明文只在创建时显示一次。
@@ -36,7 +33,7 @@
 - ✅ 存储支持 MySQL 或 SQLite；会话和缓存使用 Redis，并附带 `devredis` 与 `devsession` 开发工具。
 - ✅ 支持 RS256 签名密钥，密钥在首次启动时自动生成并存入数据库。
 
-## 📦 构建
+## 构建
 
 环境要求：**Go 1.27.3+**（见 `server/go.mod`）、**GNU Make**；Docker 可选。前端模板与静态资源全部内嵌，无需 Node.js。
 
@@ -69,7 +66,7 @@ CGO_ENABLED=0 go build -trimpath -o ../bin/qbot-idprovider ./cmd/server
 
 CI：`.github/workflows/ci.yml` 在 push / PR 时执行 gofmt、`go vet`、`go test` 和构建。
 
-## 🚀 部署
+## 部署
 
 - `deploy/install.sh` 是交互式安装向导，支持 systemd、Docker Compose 和仅生成配置三种方式；可以选择 MySQL/SQLite、Redis、Caddy/nginx 反向代理；会自动生成密钥、备份旧文件，并验证 `/healthz`、discovery 和 JWKS。
 - 支持三种配置持久化模式：`env-file`、`config-file`、`none`（外部注入）。
@@ -260,7 +257,7 @@ printf '%s\n' 'your-strong-password' | /opt/qbot-idprovider/qbot-idprovider admi
 - `/api/diag/*` 诊断接口需要 `Authorization: Bearer <ADMIN_TOKEN>`；`ADMIN_TOKEN` 留空则关闭。
 - 签名密钥首次启动自动生成并入库。迁移或升级**必须备份数据库（含 `signing_keys`）**，否则所有身份与已签发令牌将失效。
 
-## 📁 仓库结构
+## 仓库结构
 
 | 路径 | 说明 |
 | --- | --- |
