@@ -2,13 +2,13 @@
 
 > 把 QQ 群成员身份通过机器人转换成标准 OIDC 身份——一种另类的 QQ 登录方案。
 
-**QIDP**（QBot IdProvider）是一个用 Go 编写的轻量 OIDC Provider，它把 QQ 群成员身份转成标准 OIDC 身份，让 OpenList、Nextcloud 等支持 OIDC 的应用以「是否在群里」作为准入条件。不必申请 QQ 互联，也不需要备案域名或代理登录，只需要一个官方 QQ 机器人。
+**QIDP**（QBot IdProvider）是一个用 Go 编写的轻量 OIDC Provider，它把 QQ 群成员身份转成标准 OIDC 身份，让 OpenList、Nextcloud 等支持 OIDC 的应用以`是否在群里`作为准入条件。不必申请 QQ 互联，也不需要备案域名或代理登录，只需要一个几乎无门槛的官方 QQ 机器人。
 
 ---
 
 ## 🧩 原理
 
-- QQ 机器人平台会提供不透明的 `member_openid`，但保证同一个机器人、同一个群、同一个人相同；
+- QQ 机器人平台会提供不透明的 `member_openid`，但保证(同一个机器人&&同一个群&&同一个人)是唯一的；
 - 把它与群 `group_openid` 绑定成 `identities` 记录，从而判断来者是谁、是否在群里；
 - 系统为每个用户生成随机且固定的 `sub`；`username` 固定为「昵称-sub前6位」，昵称可以随便改，不影响登录身份；
 - 用户发起登录时，系统在网页上生成一次性登录码（例如 `K7QP-2MXH`）；浏览器持有 pending Cookie；用户在 QQ 群里 @机器人 登录 码，机器人核实群白名单和码后绑定身份；浏览器再轮询并拿到 OIDC 授权码；
@@ -32,20 +32,18 @@
 git clone https://github.com/lc-3124/QBot-IdProvider.git
 cd QBot-IdProvider
 
-make build     # 编译单二进制 -> bin/qbot-idprovider（CGO 关闭，模板与静态资源已内嵌）
-make test      # 运行全部测试（SQLite + miniredis，无需外部服务）
+make build     # 编译单二进制 -> bin/qbot-idprovider
+make test      # 运行全部测试（SQLite + miniredis）
 make lint      # gofmt 检查 + go vet
 make check     # lint + test + build
 ```
 
-不用 Makefile 也可以直接构建：
+直接构建：
 
 ```bash
 cd server
 CGO_ENABLED=0 go build -trimpath -o ../bin/qbot-idprovider ./cmd/server
 ```
-
-常用 Make 目标：
 
 | 目标 | 说明 |
 | --- | --- |
@@ -172,7 +170,7 @@ curl -H "Authorization: Bearer <ADMIN_TOKEN>" http://127.0.0.1:8080/api/diag/gro
 
 把返回的 `group_openid` 填进 `QQBOT_TARGET_GROUPS`（或后台 `/admin/groups` 白名单），然后重启服务。
 
-### 反代（第二道防线）
+### 反向代理
 
 生产环境建议把服务放在 Caddy 或 nginx 后并启用 HTTPS（OpenList 会拒绝非 https 的 discovery）。`deploy/install.sh` 可自动生成配置（`--with-caddy` / `--with-nginx`），示例见 `deploy/Caddyfile.example`、`deploy/nginx.conf.example`。
 
