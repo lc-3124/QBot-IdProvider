@@ -6,6 +6,18 @@
 
 ---
 
+## 📸 界面预览
+
+| 登录页 | 群内登录码 |
+| --- | --- |
+| <img src="docs/screenshots/login.png" alt="登录页" width="340"> | <img src="docs/screenshots/login-code.png" alt="群内登录码" width="340"> |
+
+<img src="docs/screenshots/admin-dashboard.png" alt="管理后台仪表盘" width="100%">
+
+<img src="docs/screenshots/admin-settings.png" alt="系统设置" width="100%">
+
+---
+
 ## 🧩 原理
 
 - QQ 机器人平台会提供不透明的 `member_openid`，但保证(同一个机器人&&同一个群&&同一个人)是唯一的；
